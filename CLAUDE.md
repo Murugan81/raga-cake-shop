@@ -36,7 +36,7 @@ Work step by step. After each step, commit with a clear message and tell me what
 - **Database:** SQLite (better-sqlite3) is the source of truth. Keep the DB file on a **persistent Coolify volume** (`/app/data`).
 - **Excel:** use `exceljs` to keep `/app/data/raga-orders.xlsx` in sync (section 7).
 - **One Docker image:** Express serves the built frontend plus the API. Include a `Dockerfile` and a `docker-compose.yml` for local testing.
-- **GitHub repo:** `mnivi2021-commits/raga-cake-shop`
+- **GitHub repo:** `Murugan81/raga-cake-shop` (https://github.com/Murugan81/raga-cake-shop.git)
 - **Domain:** `https://ragacake.niviragalabs.tech`
   - Wildcard DNS (`*`) already points to the VPS, so you only need to add the domain in Coolify. Let Coolify issue SSL.
 - **Coolify setup:**
