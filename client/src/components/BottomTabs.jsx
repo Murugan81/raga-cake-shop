@@ -12,7 +12,7 @@ const TABS = [
 // App-style bottom tab bar (phones and PC: the app is one centred column).
 export function BottomTabs() {
   return (
-    <nav aria-label="Main" className="sticky bottom-0 z-30 border-t border-ink/10 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <nav aria-label="Main" className="sticky bottom-0 z-30 print:hidden border-t border-ink/10 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <ul className="grid grid-cols-5">
         {TABS.map((t) => (
           <li key={t.to}>

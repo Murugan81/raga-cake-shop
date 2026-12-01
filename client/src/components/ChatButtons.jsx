@@ -9,7 +9,7 @@ export function ChatButtons() {
   const { shop } = useShopData();
   if (!shop) return null;
   return (
-    <div className="pointer-events-none sticky bottom-20 z-20 flex justify-end gap-2 px-3">
+    <div className="pointer-events-none sticky bottom-20 z-20 print:hidden flex justify-end gap-2 px-3">
       <a href={telHref(shop.phone)} aria-label={`Call ${shop.name}`}
         className="pointer-events-auto grid h-12 w-12 place-items-center rounded-full bg-surface text-brand shadow-lg ring-1 ring-ink/10">
         <Icon name="phone" />

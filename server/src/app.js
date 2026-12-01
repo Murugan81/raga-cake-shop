@@ -57,6 +57,8 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
       occasions: shop.occasions,
       hours: { open_time: s.open_time, close_time: s.close_time, open_days: s.open_days },
       policies: { cancel_window_hours: s.cancel_window_hours, advance_percent: s.advance_percent, delivery: s.delivery },
+      // UPI QR for the advance (optional; hidden when no UPI ID is set)
+      payment: shop.payment?.upi_id ? { upi_id: shop.payment.upi_id, upi_name: shop.payment.upi_name || name, currency: shop.locale.currency } : null,
       music: media.music.map((m) => ({ src: `/media/${m.file}`, title: m.title ?? '' })),
     });
   });

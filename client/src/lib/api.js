@@ -40,8 +40,27 @@ async function createOrder(order, photos = []) {
   return data;
 }
 
+async function upload(url, field, file) {
+  const fd = new FormData();
+  fd.append(field, file, file.name);
+  const res = await fetch(url, { method: 'POST', body: fd });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* not JSON */
+  }
+  if (!res.ok) throw new ApiError(data?.error ?? 'Upload failed. Please try again.', res.status, data);
+  return data;
+}
+
 export const api = {
   createOrder,
+  receipt: (serial, k) => request('GET', `/api/receipt/${encodeURIComponent(serial)}?k=${encodeURIComponent(k)}`),
+  uploadPayment: (serial, k, file) => upload(`/api/receipt/${encodeURIComponent(serial)}/payment?k=${encodeURIComponent(k)}`, 'screenshot', file),
+  // POST so the mobile number is never in a URL
+  track: (serial, mobile) => request('POST', '/api/track', { serial, mobile }),
+  trackRequest: (body) => request('POST', '/api/track/request', body),
   shop: () => request('GET', '/api/shop'),
   menu: () => request('GET', '/api/menu'),
   availability: (type, cakeId, weight) =>

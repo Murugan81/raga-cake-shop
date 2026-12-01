@@ -11,6 +11,10 @@
     "logo": "",
     "domain": "shop.example.com"
   },
+  "payment": {
+    "upi_id": "yourshop@upi",
+    "upi_name": "YOUR SHOP NAME"
+  },
   "locale": {
     "currency": "INR",
     "currency_symbol": "₹",

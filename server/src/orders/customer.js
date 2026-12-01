@@ -9,6 +9,7 @@ import { CUSTOM_TYPE } from '../booking-rules.js';
 import { normalizeMobile, validateOrderInput } from './validate.js';
 import { OrderError, addHistory, orderToInput, parseJson } from './common.js';
 import { orderLabels, shopChatLink } from '../messages.js';
+import { checkPhotos, removeFiles, savePhotos } from '../uploads.js';
 
 const FINISHED = ['DELIVERED', 'CANCELLED', 'REBOOKED'];
 // What a customer may ask to change (not the mobile: it identifies the booking).
@@ -38,11 +39,17 @@ function money(o, s) {
   };
 }
 
-/** Receipt page data. Only with the right token; otherwise "not found" (no hint the serial exists). */
-export function getReceipt(db, serial, token, now = new Date()) {
+/** The order behind a receipt link, or a 404 that gives no hint whether the serial exists. */
+function byReceiptToken(db, serial, token) {
   const o = typeof serial === 'string' && typeof token === 'string' && token.length <= 64
     ? db.prepare('SELECT * FROM orders WHERE serial = ?').get(serial) : null;
   if (!o || !sameSecret(token, o.receipt_token)) throw new OrderError('Receipt not found', {}, {}, 404);
+  return o;
+}
+
+/** Receipt page data. Only with the right token. */
+export function getReceipt(db, serial, token, now = new Date()) {
+  const o = byReceiptToken(db, serial, token);
   const s = getSettings(db);
   const L = orderLabels(o, s);
   const custom = parseJson(o.custom_details);
@@ -74,8 +81,33 @@ export function getReceipt(db, serial, token, now = new Date()) {
     price: money(o, s),
     rules: windowInfo(o, s, now),
     rebooked_to: o.rebooked_to,
+    payment_screenshot: !!o.payment_screenshot,
     whatsapp_url: shopChatLink(o.serial),
   };
+}
+
+/**
+ * Customer attaches a screenshot of their UPI payment (via the receipt link).
+ * Replaces an earlier screenshot. The admin then marks the advance as paid.
+ */
+export function savePaymentScreenshot(db, serial, token, file, now = new Date()) {
+  const o = byReceiptToken(db, serial, token);
+  if (['CANCELLED', 'REBOOKED'].includes(o.status)) throw new OrderError(`This booking is ${o.status.toLowerCase()}`, {}, {}, 409);
+  if (!file) throw new OrderError('Choose the payment screenshot', { screenshot: 'Choose an image' });
+  const bad = checkPhotos([file]);
+  if (bad) throw new OrderError(bad, { screenshot: bad });
+  const [saved] = savePhotos([file], 'payments');
+  try {
+    db.transaction(() => {
+      db.prepare('UPDATE orders SET payment_screenshot = ?, updated_at = ? WHERE id = ?').run(saved, now.toISOString(), o.id);
+      addHistory(db, o.id, now, 'CUSTOMER', 'PAYMENT_SCREENSHOT', { replaced: !!o.payment_screenshot });
+    })();
+  } catch (err) {
+    removeFiles([saved]);
+    throw err;
+  }
+  if (o.payment_screenshot) removeFiles([o.payment_screenshot]);
+  return { ok: true, message: 'Thank you! We will check your payment and confirm on WhatsApp.' };
 }
 
 /** Find a booking by serial + mobile. Same "not found" for a wrong serial or a wrong mobile. */
@@ -102,6 +134,13 @@ export function trackOrder(db, { serial, mobile } = {}, now = new Date()) {
     status: o.status,
     booked_at: o.booked_at,
     customer_name: o.customer_name,
+    // raw values, to pre-fill the change form
+    occasion_code: o.occasion,
+    cake_type_code: o.cake_type,
+    cake_id: o.cake_id,
+    remarks: o.remarks,
+    fulfilment: o.fulfilment,
+    payment_screenshot: !!o.payment_screenshot,
     occasion: L.occasion,
     cake_name: o.cake_name,
     cake_type: L.type,

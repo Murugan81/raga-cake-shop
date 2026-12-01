@@ -11,6 +11,10 @@
     "logo": "",
     "domain": "ragacake.niviragalabs.tech"
   },
+  "payment": {
+    "upi_id": "",
+    "upi_name": ""
+  },
   "locale": {
     "currency": "INR",
     "currency_symbol": "₹",

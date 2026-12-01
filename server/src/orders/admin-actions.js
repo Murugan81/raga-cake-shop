@@ -47,6 +47,8 @@ export function adminOrder(db, o) {
     balance: o.final_total == null ? null : o.final_total - (o.advance_paid ? o.advance_amount ?? 0 : 0),
     receipt_url: `/receipt/${o.serial}?k=${token}`,
     receipt_link: receiptLink(o),                        // full https link
+    payment_screenshot: undefined,
+    payment_screenshot_url: o.payment_screenshot ? `/api/admin/orders/${o.serial}/payment-screenshot` : null,
     receipt_text: receiptText(o, getSettings(db)),       // "Send receipt on WhatsApp" text
     whatsapp_receipt_url: shopToCustomerLink(o, getSettings(db)),
     custom: custom && {

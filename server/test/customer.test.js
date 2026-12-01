@@ -222,3 +222,86 @@ describe('HTTP', () => {
     assert.equal(status, 429);
   });
 });
+
+describe('payment screenshot (via the receipt link)', () => {
+  let server, url;
+  before(async () => {
+    server = createApp(db).listen(0);
+    await new Promise((r) => server.once('listening', r));
+    url = `http://127.0.0.1:${server.address().port}`;
+  });
+  after(() => server.close());
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(100)]);
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(100)]);
+  const upload = (serial, k, data, name = 'pay.png') => {
+    const fd = new FormData();
+    if (data) fd.append('screenshot', new Blob([data]), name);
+    return fetch(`${url}/api/receipt/${serial}/payment?k=${k}`, { method: 'POST', body: fd });
+  };
+  const files = () => (fs.existsSync(path.join(DATA, 'uploads/payments')) ? fs.readdirSync(path.join(DATA, 'uploads/payments')) : []);
+
+  test('saved, logged, replaced (old file removed), shown to the admin', async () => {
+    const o = place({ delivery_date: '2026-12-20' }, new Date());
+    const k = token(o.serial);
+    let r = await upload(o.serial, k, png);
+    assert.equal(r.status, 201);
+    assert.match((await r.json()).message, /check your payment/);
+    const first = row(o.serial).payment_screenshot;
+    assert.match(first, /^uploads\/payments\/[0-9a-f]{24}\.png$/);
+    assert.ok(fs.existsSync(path.join(DATA, first)));
+
+    r = await upload(o.serial, k, jpg, 'again.jpg');
+    assert.equal(r.status, 201);
+    const second = row(o.serial).payment_screenshot;
+    assert.match(second, /\.jpg$/);
+    assert.ok(!fs.existsSync(path.join(DATA, first)), 'old screenshot removed');
+    assert.equal(files().length, 1);
+
+    const a = A.getAdminOrder(db, o.serial);
+    assert.equal(a.payment_screenshot_url, `/api/admin/orders/${o.serial}/payment-screenshot`);
+    assert.equal(a.payment_screenshot, undefined);
+    assert.deepEqual(a.history.filter((h) => h.action === 'PAYMENT_SCREENSHOT').map((h) => h.changes.replaced), [false, true]);
+    assert.equal(C.getReceipt(db, o.serial, k).payment_screenshot, true);
+    assert.equal(C.trackOrder(db, { serial: o.serial, mobile: '9876543210' }).payment_screenshot, true);
+  });
+
+  test('wrong token, not an image, no file, too big, cancelled order -> refused, nothing saved', async () => {
+    const o = place({ delivery_date: '2026-12-20' }, new Date());
+    const k = token(o.serial);
+    const before = files().length;
+    assert.equal((await upload(o.serial, 'wrong', png)).status, 404);
+    const notImg = await upload(o.serial, k, Buffer.from('<script>alert(1)</script>'), 'x.png');
+    assert.equal(notImg.status, 400);
+    assert.match((await notImg.json()).error, /JPG, PNG or WebP/);
+    assert.equal((await upload(o.serial, k, null)).status, 400);
+    const big = await upload(o.serial, k, Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024)]));
+    assert.equal(big.status, 400);
+    assert.match((await big.json()).error, /5 MB/);
+    A.cancelOrder(db, o.serial, {}, { now: new Date() });
+    assert.equal((await upload(o.serial, k, png)).status, 409);
+    assert.equal(files().length, before);
+    assert.equal(row(o.serial).payment_screenshot, null);
+  });
+});
+
+describe('track: values for the change form', () => {
+  test('raw codes are included', () => {
+    const o = place({ remarks: 'Less sugar' });
+    const t = C.trackOrder(db, { serial: o.serial, mobile: '9876543210' }, BOOKED);
+    assert.deepEqual([t.cake_type_code, t.cake_id, t.occasion_code, t.fulfilment, t.remarks, t.payment_screenshot],
+      ['REGULAR', id('Black Forest'), 'BIRTHDAY', 'PICKUP', 'Less sugar', false]);
+  });
+});
+
+describe('UPI payment details in /api/shop', () => {
+  test('shown when a UPI ID is configured', async () => {
+    const server = createApp(db).listen(0);
+    await new Promise((r) => server.once('listening', r));
+    try {
+      const s = await (await fetch(`http://127.0.0.1:${server.address().port}/api/shop`)).json();
+      assert.deepEqual(s.payment, { upi_id: 'testcakes@upi', upi_name: 'Test Cake Studio', currency: 'INR' });
+    } finally {
+      server.close();
+    }
+  });
+});

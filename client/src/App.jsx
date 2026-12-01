@@ -4,9 +4,10 @@ import Home from './pages/Home.jsx';
 import Menu from './pages/Menu.jsx';
 import Contact from './pages/Contact.jsx';
 import Faq from './pages/Faq.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
 import Order from './pages/Order.jsx';
 import Thanks from './pages/Thanks.jsx';
+import Track from './pages/Track.jsx';
+import Receipt from './pages/Receipt.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -17,7 +18,8 @@ export default function App() {
         <Route path="menu" element={<Menu />} />
         <Route path="order" element={<Order />} />
         <Route path="order/thanks" element={<Thanks />} />
-        <Route path="track" element={<ComingSoon title="Track / change order" />} />
+        <Route path="track" element={<Track />} />
+        <Route path="receipt/:serial" element={<Receipt />} />
         <Route path="contact" element={<Contact />} />
         <Route path="faq" element={<Faq />} />
         <Route path="*" element={<NotFound />} />

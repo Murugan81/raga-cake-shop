@@ -39,6 +39,10 @@ export function validateShopConfig(c) {
   for (const k of ['name', 'short_name', 'owner', 'address', 'phone', 'domain']) req(isStr(shop[k]), `shop.${k}: required`);
   req(typeof shop.whatsapp === 'string' && /^\d{10,15}$/.test(shop.whatsapp), 'shop.whatsapp: digits only with country code, e.g. 919000000000');
 
+  const pay = c.payment ?? {};
+  req(pay.upi_id === undefined || pay.upi_id === '' || (typeof pay.upi_id === 'string' && /^[\w.-]{2,64}@[a-zA-Z]{2,64}$/.test(pay.upi_id)), 'payment.upi_id: a UPI ID like shopname@okaxis, or empty');
+  req(pay.upi_name === undefined || typeof pay.upi_name === 'string', 'payment.upi_name: text');
+
   const loc = c.locale ?? {};
   req(isStr(loc.currency) && isStr(loc.currency_symbol) && isStr(loc.language) && isStr(loc.timezone), 'locale: currency, currency_symbol, language, timezone required');
   req(typeof loc.phone_country_code === 'string' && /^\d{1,3}$/.test(loc.phone_country_code), 'locale.phone_country_code: digits only, e.g. 91');

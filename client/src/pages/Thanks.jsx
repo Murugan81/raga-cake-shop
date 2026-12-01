@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { toPng } from 'html-to-image';
 import { useShopData } from '../context/ShopData.jsx';
 import { loadLastOrder } from '../lib/order.js';
 import { dateLong, time12, weightLabel } from '../lib/format.js';
 import { WhatsAppIcon } from '../components/Icon.jsx';
+import { UpiPay } from '../components/UpiPay.jsx';
+import { PaymentUpload } from '../components/PaymentUpload.jsx';
+import { saveElementAsImage } from '../lib/saveImage.js';
 
 /** Thank-you screen (CLAUDE.md section 5.6–5.7). */
 export default function Thanks() {
@@ -23,23 +25,14 @@ export default function Thanks() {
     );
   }
 
+  const token = order.receipt_url ? new URL(order.receipt_url, window.location.origin).searchParams.get('k') : null;
+
   // "Save as image": the summary card as a PNG (shared on phones that support it, else downloaded)
   const saveImage = async () => {
     setSaving(true);
     setSaveError(null);
     try {
-      const url = await toPng(card.current, { pixelRatio: 2, backgroundColor: '#ffffff' });
-      const name = `${order.serial}.png`;
-      const blob = await (await fetch(url)).blob();
-      const file = new File([blob], name, { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: order.serial });
-      } else {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        a.click();
-      }
+      await saveElementAsImage(card.current, `${order.serial}.png`);
     } catch (e) {
       if (e?.name !== 'AbortError') setSaveError('Could not save the image. You can take a screenshot instead.');
     } finally {
@@ -80,9 +73,15 @@ export default function Thanks() {
       </button>
       {saveError && <p role="alert" className="text-center text-sm text-red-700">{saveError}</p>}
 
+      {token && <Link to={order.receipt_url} className="block text-center font-semibold text-brand">View your receipt</Link>}
+
+      <UpiPay payment={shop.payment} amount={order.cake_type === 'CUSTOM' ? null : order.est_advance} note={order.serial} money={money}>
+        {token && <PaymentUpload serial={order.serial} token={token} />}
+      </UpiPay>
+
       <p className="text-center text-sm text-ink/70">
         Free cancel / change within {shop.policies.cancel_window_hours} hours.{' '}
-        <Link to="/track" className="font-semibold text-brand">Track / change order</Link>
+        <Link to="/track" state={{ serial: order.serial }} className="font-semibold text-brand">Track / change order</Link>
       </p>
     </div>
   );

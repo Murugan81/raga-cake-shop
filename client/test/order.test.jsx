@@ -26,7 +26,7 @@ function server({ onOrder } = {}) {
       const isForm = opts.body instanceof FormData;
       const body = isForm ? JSON.parse(opts.body.get('order')) : JSON.parse(opts.body);
       const [res, status] = onOrder ? onOrder(body, isForm, opts.body) : [{}, 201];
-      return json({ serial: 'TCS-261202-001', whatsapp_url: 'https://wa.me/919000000000?text=hi', advance_percent: 50,
+      return json({ serial: 'TCS-261202-001', receipt_url: '/receipt/TCS-261202-001?k=secret', cake_type: body.cake_type, whatsapp_url: 'https://wa.me/919000000000?text=hi', advance_percent: 50,
         customer_name: body.customer_name, cake_name: 'Black Forest', weight_kg: body.weight_kg, delivery_date: body.delivery_date,
         delivery_time: body.delivery_time, fulfilment: body.fulfilment, address: body.address, est_total: 900, est_advance: 450, ...res }, status);
     }

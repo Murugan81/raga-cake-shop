@@ -204,6 +204,16 @@ export function adminRouter(db, { auth, excel }) {
     res.sendFile(file);
   });
 
+  /** Payment screenshot the customer attached (admin only). */
+  router.get('/orders/:serial/payment-screenshot', (req, res) => {
+    const rel = findOrder(req.params.serial)?.payment_screenshot;
+    const file = rel ? path.resolve(config.dataDir, rel) : null;
+    if (!file || !file.startsWith(UPLOAD_ROOT + path.sep) || !fs.existsSync(file)) return res.status(404).json({ error: 'No screenshot' });
+    res.type(CONTENT_TYPES[path.extname(file)] ?? 'application/octet-stream');
+    res.set('Content-Disposition', 'inline');
+    res.sendFile(file);
+  });
+
   /** Download the Excel workbook (brought up to date first). */
   router.get('/excel', async (_req, res, next) => {
     try {

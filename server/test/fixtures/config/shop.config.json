@@ -11,6 +11,10 @@
     "logo": "",
     "domain": "test.example.com"
   },
+  "payment": {
+    "upi_id": "testcakes@upi",
+    "upi_name": "Test Cake Studio"
+  },
   "locale": {
     "currency": "INR",
     "currency_symbol": "₹",

@@ -42,9 +42,10 @@ describe('config files', () => {
     bad.settings.open_days = ['funday'];
     bad.settings.cake_types.REGULAR.in_shop_weights = [3];
     bad.settings.cake_types.CUSTOM = bad.settings.cake_types.REGULAR;
+    bad.payment = { upi_id: 'not a upi id' };
     assert.throws(() => validateShopConfig(bad), (err) => {
       for (const s of ['shop.whatsapp', 'theme.brand', 'booking.serial_prefix', 'settings.open_days',
-        'REGULAR.in_shop_weights', 'CUSTOM: code must be']) assert.ok(err.message.includes(s), `missing: ${s}\n${err.message}`);
+        'REGULAR.in_shop_weights', 'CUSTOM: code must be', 'payment.upi_id']) assert.ok(err.message.includes(s), `missing: ${s}\n${err.message}`);
       return true;
     });
 
