@@ -1,11 +1,13 @@
 import { afterEach, vi } from 'vitest';
-import { cleanup } from '@testing-library/react';
 
-// jsdom has no layout/scrolling
-window.scrollTo = vi.fn();
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-  window.history.replaceState(null, '', '/');
-  sessionStorage.clear();
-});
+// Browser (jsdom) tests only; node-environment tests (e.g. pwa.test.js) skip this.
+if (typeof window !== 'undefined') {
+  const { cleanup } = await import('@testing-library/react');
+  window.scrollTo = vi.fn(); // jsdom has no layout/scrolling
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+    sessionStorage.clear();
+  });
+}

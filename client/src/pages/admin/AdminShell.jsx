@@ -57,6 +57,7 @@ export default function AdminShell() {
               Change requests {pending > 0 && <span className="ml-1 rounded-full bg-red-600 px-2 text-xs text-white" aria-label={`${pending} waiting`}>{pending}</span>}
             </NavLink>
             <NavLink to="/admin/menu" className={tab}>Menu</NavLink>
+            <NavLink to="/admin/media" className={tab}>Media</NavLink>
             <NavLink to="/admin/settings" className={tab}>Settings</NavLink>
             <NavLink to="/admin/customers" className={tab}>Customers</NavLink>
             <span className="ml-auto text-sm text-ink/60">{me.user}</span>

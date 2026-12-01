@@ -12,8 +12,9 @@
     "domain": "ragacake.niviragalabs.tech"
   },
   "payment": {
-    "upi_id": "",
-    "upi_name": "Raga Aura Cake"
+    "upi_id": "raga-aura-cake@demo",
+    "upi_name": "Raga Aura Cake",
+    "demo": true
   },
   "locale": {
     "currency": "INR",

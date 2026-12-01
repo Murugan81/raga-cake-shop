@@ -121,6 +121,21 @@ export const migrations = [
   ALTER TABLE orders ADD COLUMN rebooked_to   TEXT;                                -- serial of the new order
   ALTER TABLE change_requests ADD COLUMN admin_note TEXT;
   `,
+
+  /* 3: files the owner uploads in the admin Media tab (photos, music) */ `
+  CREATE TABLE media_files (
+    id          INTEGER PRIMARY KEY,
+    kind        TEXT NOT NULL CHECK (kind IN ('IMAGE','MUSIC')),
+    slot        TEXT,                                 -- 'cake:<id>', 'custom-hero' (images); NULL for music
+    file        TEXT NOT NULL,                        -- path under /media, e.g. uploads/ab12.jpg
+    title       TEXT NOT NULL DEFAULT '',
+    source      TEXT NOT NULL DEFAULT '',
+    licence     TEXT NOT NULL DEFAULT '',
+    active      INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+  CREATE INDEX idx_media_slot ON media_files(slot);
+  `,
 ];
 
 export function migrate(db) {

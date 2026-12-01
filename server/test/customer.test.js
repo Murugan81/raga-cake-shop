@@ -299,7 +299,7 @@ describe('UPI payment details in /api/shop', () => {
     await new Promise((r) => server.once('listening', r));
     try {
       const s = await (await fetch(`http://127.0.0.1:${server.address().port}/api/shop`)).json();
-      assert.deepEqual(s.payment, { upi_id: 'testcakes@upi', upi_name: 'Test Cake Studio', currency: 'INR' });
+      assert.deepEqual(s.payment, { upi_id: 'testcakes@upi', upi_name: 'Test Cake Studio', currency: 'INR', demo: false });
     } finally {
       server.close();
     }

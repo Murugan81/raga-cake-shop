@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { loadShopConfig } from '../server/src/shop-config.js';
+import { pwaPlugin } from './pwa.js';
 
 // Shop name + theme colours come from config/shop.config.json (restart `vite` after editing it).
 const shop = loadShopConfig();
@@ -29,7 +30,7 @@ function shopConfig() {
 }
 
 export default defineConfig({
-  plugins: [shopConfig(), react(), tailwindcss()],
+  plugins: [shopConfig(), pwaPlugin(shop), react(), tailwindcss()],
   test: {
     environment: 'jsdom',
     setupFiles: ['./test/setup.js'],

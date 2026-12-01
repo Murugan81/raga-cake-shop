@@ -175,6 +175,15 @@ describe('receipt page', () => {
     expect(up.body.get('screenshot').name).toBe('pay.png');
   });
 
+  test('demo UPI: clearly marked, no pay button, no upload', async () => {
+    server({ '/api/receipt/TCS-261201-001': () => [RECEIPT, 200], '/api/shop': () => [{ ...SHOP, payment: { ...SHOP.payment, upi_id: 'x@demo', demo: true } }, 200] });
+    open('/receipt/TCS-261201-001?k=secret');
+    expect(await screen.findByText(/DEMO – online payment is not active yet/)).toBeTruthy();
+    expect(await screen.findByAltText('Demo UPI QR code (not for payment)')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Pay with UPI app' })).toBeNull();
+    expect(screen.queryByLabelText('Attach payment screenshot')).toBeNull();
+  });
+
   test('no UPI box once the advance is paid', async () => {
     server({ '/api/receipt/TCS-261201-001': () => [{ ...RECEIPT, price: { ...RECEIPT.price, advance_paid: true, balance: 925 } }, 200] });
     open('/receipt/TCS-261201-001?k=secret');

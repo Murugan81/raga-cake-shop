@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { shop } from './config.js';
-import { loadMedia } from './shop-config.js';
+import { MEDIA_DIR, activeMusic } from './admin/media-admin.js';
 import { getSettings } from './settings.js';
 import { getPublicMenu } from './menu.js';
 import { getAvailability } from './availability.js';
@@ -44,8 +44,6 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
     res.json({ status: 'ok', db: ok === 1, time: new Date().toISOString() });
   });
 
-  const media = loadMedia();
-
   // Public shop details for the app (header, footer, contact page, WhatsApp/Call buttons)
   app.get('/api/shop', (_req, res) => {
     const s = getSettings(db);
@@ -59,8 +57,10 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
       hours: { open_time: s.open_time, close_time: s.close_time, open_days: s.open_days },
       policies: { cancel_window_hours: s.cancel_window_hours, advance_percent: s.advance_percent, delivery: s.delivery },
       // UPI QR for the advance (optional; hidden when no UPI ID is set)
-      payment: shop.payment?.upi_id ? { upi_id: shop.payment.upi_id, upi_name: shop.payment.upi_name || name, currency: shop.locale.currency } : null,
-      music: media.music.map((m) => ({ src: `/media/${m.file}`, title: m.title ?? '' })),
+      payment: shop.payment?.upi_id
+        ? { upi_id: shop.payment.upi_id, upi_name: shop.payment.upi_name || name, currency: shop.locale.currency, demo: !!shop.payment.demo }
+        : null,
+      music: activeMusic(db),
     });
   });
 
@@ -84,6 +84,9 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
+  // ---- Owner uploads (admin Media tab), kept in the data volume ----
+  app.use('/media/uploads', express.static(path.join(MEDIA_DIR, 'uploads'), { dotfiles: 'deny', index: false, fallthrough: false, maxAge: '7d', immutable: true }));
+
   // ---- Frontend (built React app) ----
   if (fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));
@@ -94,6 +97,8 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
   app.use((err, _req, res, _next) => {
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request data' });
     if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request too large' });
+    const status = err.status ?? err.statusCode;
+    if (status >= 400 && status < 500) return res.status(status).json({ error: status === 404 ? 'Not found' : 'Bad request' });
     console.error(err);
     res.status(500).json({ error: 'Something went wrong. Please try again or chat with us on WhatsApp.' });
   });

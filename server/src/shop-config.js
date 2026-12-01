@@ -42,6 +42,9 @@ export function validateShopConfig(c) {
   const pay = c.payment ?? {};
   req(pay.upi_id === undefined || pay.upi_id === '' || (typeof pay.upi_id === 'string' && /^[\w.-]{2,64}@[a-zA-Z]{2,64}$/.test(pay.upi_id)), 'payment.upi_id: a UPI ID like shopname@okaxis, or empty');
   req(pay.upi_name === undefined || typeof pay.upi_name === 'string', 'payment.upi_name: text');
+  req(pay.demo === undefined || typeof pay.demo === 'boolean', 'payment.demo: true or false');
+  // A real-looking ID must never be shown as a demo by mistake, and a demo ID never as real
+  req(!pay.upi_id || (pay.demo === true) === /@demo$/i.test(pay.upi_id), 'payment: use an ID ending in @demo together with "demo": true (and a real ID with demo false)');
 
   const loc = c.locale ?? {};
   req(isStr(loc.currency) && isStr(loc.currency_symbol) && isStr(loc.language) && isStr(loc.timezone), 'locale: currency, currency_symbol, language, timezone required');

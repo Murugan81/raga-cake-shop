@@ -18,6 +18,19 @@ export function UpiPay({ payment, amount, note, money, children }) {
     QRCode.toDataURL(link, { margin: 1, width: 240 }).then(setQr).catch(() => setQr(null));
   }, [link]);
   if (!payment) return null;
+  // Demo mode: the QR is shown for the look only; paying is impossible and clearly said so.
+  if (payment.demo) {
+    return (
+      <section aria-labelledby="upi-title" className="space-y-3 rounded-2xl bg-white p-4 text-center ring-2 ring-amber-400">
+        <h2 id="upi-title" className="text-lg font-bold">Pay the advance by UPI</h2>
+        <p className="rounded-xl bg-amber-100 p-2 font-bold text-amber-950">DEMO – online payment is not active yet. Please do not pay here; the shop will tell you how to pay on WhatsApp.</p>
+        <div className="relative mx-auto h-48 w-48">
+          {qr && <img src={qr} alt="Demo UPI QR code (not for payment)" className="h-48 w-48 opacity-40" />}
+          <span className="absolute inset-0 grid place-items-center text-3xl font-black tracking-widest text-amber-700" aria-hidden="true">DEMO</span>
+        </div>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="upi-title" className="space-y-3 rounded-2xl bg-white p-4 text-center ring-1 ring-ink/10">
       <h2 id="upi-title" className="text-lg font-bold">Pay the advance by UPI <span className="font-normal text-ink/60">(optional)</span></h2>

@@ -14,6 +14,11 @@ import { OrderError } from '../orders/common.js';
 import { adminMenu, createCake, setStock, updateCake } from '../admin/menu-admin.js';
 import { adminSettings, updateSettings } from '../admin/settings-admin.js';
 import { customersWorkbook, listCustomers } from '../admin/customers.js';
+import multer from 'multer';
+import { shop } from '../config.js';
+import {
+  MAX_IMAGE_MB, MAX_MUSIC_MB, addMusic, creditsMarkdown, mediaOverview, removeMusic, replaceCakePhoto, replaceCustomHero,
+} from '../admin/media-admin.js';
 import {
   STATUSES, approveChangeRequest, cancelOrder, confirmOrder, editOrder, getAdminOrder, listChangeRequests,
   rebookOrder, rejectChangeRequest, setStatus,
@@ -234,6 +239,27 @@ export function adminRouter(db, { auth, excel }) {
   router.get('/settings', plain(() => adminSettings(db)));
   router.patch('/settings', plain((req) => updateSettings(db, body(req))));
   router.get('/customers', plain((req) => listCustomers(db, { q: req.query.q })));
+  // ---- Media tab ----
+  const oneFile = (mb) => (req, res, next) =>
+    multer({ storage: multer.memoryStorage(), limits: { files: 1, fileSize: mb * 1024 * 1024, fields: 5, fieldSize: 1024, parts: 7 } })
+      .single('file')(req, res, (err) => {
+        if (err instanceof multer.MulterError) {
+          const msg = err.code === 'LIMIT_FILE_SIZE' ? `The file must be ${mb} MB or less` : 'Send one file';
+          return res.status(400).json({ error: msg, fields: { file: msg } });
+        }
+        next(err);
+      });
+  router.get('/media', plain(() => mediaOverview(db)));
+  router.post('/media/cakes/:id', oneFile(MAX_IMAGE_MB), plain((req) => replaceCakePhoto(db, idParam(req), req.file, req.body)));
+  router.post('/media/custom-hero', oneFile(MAX_IMAGE_MB), plain((req) => replaceCustomHero(db, req.file, req.body)));
+  router.post('/media/music', oneFile(MAX_MUSIC_MB), plain((req) => addMusic(db, req.file, req.body), 201));
+  router.delete('/media/music/:id', plain((req) => removeMusic(db, idParam(req))));
+  router.get('/media/credits.md', (_req, res) => {
+    res.type('text/markdown; charset=utf-8');
+    res.attachment('MEDIA_CREDITS.md');
+    res.send(creditsMarkdown(db, shop.shop.name));
+  });
+
   router.get('/customers.xlsx', async (_req, res, next) => {
     try {
       const buf = await customersWorkbook(db);

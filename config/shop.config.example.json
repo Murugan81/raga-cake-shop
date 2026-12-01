@@ -13,7 +13,8 @@
   },
   "payment": {
     "upi_id": "yourshop@upi",
-    "upi_name": "YOUR SHOP NAME"
+    "upi_name": "YOUR SHOP NAME",
+    "demo": false
   },
   "locale": {
     "currency": "INR",
