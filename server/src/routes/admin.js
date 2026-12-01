@@ -10,8 +10,13 @@ import { UPLOAD_ROOT } from '../uploads.js';
 import {
   checkLogin, clearSessionCookie, issueToken, requireAdmin, requireAjaxHeader, setSessionCookie,
 } from '../auth.js';
+import { OrderError } from '../orders/common.js';
+import {
+  STATUSES, approveChangeRequest, cancelOrder, confirmOrder, editOrder, getAdminOrder, listChangeRequests,
+  rebookOrder, rejectChangeRequest, setStatus,
+} from '../orders/admin-actions.js';
 
-export const STATUSES = ['PENDING', 'CONFIRMED', 'READY', 'DELIVERED', 'CANCELLED', 'REBOOKED'];
+export { STATUSES };
 const CONTENT_TYPES = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 
 const parseJson = (s) => (s ? JSON.parse(s) : null);
@@ -140,32 +145,51 @@ export function adminRouter(db, { auth, excel }) {
 
   const findOrder = (serial) => (typeof serial === 'string' ? db.prepare('SELECT * FROM orders WHERE serial = ?').get(serial) : undefined);
 
+  /**
+   * Run an action; on success re-sync Excel and return its result. OrderError -> 400/404/409
+   * with field messages; anything else goes to the generic 500 handler.
+   */
+  const act = (fn, status = 200) => (req, res, next) => {
+    try {
+      const out = fn(req);
+      excel?.schedule();
+      res.status(status).json(out);
+    } catch (err) {
+      if (err instanceof OrderError) return res.status(err.status).json({ error: err.message, fields: err.fields, ...err.extra });
+      next(err);
+    }
+  };
+  const body = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {});
+  const reqId = (req) => (/^\d+$/.test(req.params.id) ? Number(req.params.id) : NaN);
+
   /** Full order with history, change requests, receipt link and photo links. */
-  router.get('/orders/:serial', (req, res) => {
-    const o = findOrder(req.params.serial);
-    if (!o) return res.status(404).json({ error: 'Order not found' });
-    const custom = parseJson(o.custom_details);
-    const { receipt_token: token, custom_details: _c, id, ...rest } = o;
-    res.json({
-      ...rest,
-      from_shop_stock: !!o.from_shop_stock,
-      advance_paid: !!o.advance_paid,
-      receipt_url: `/receipt/${o.serial}?k=${token}`,
-      custom: custom && {
-        ...custom,
-        photos: undefined,
-        photo_urls: (custom.photos ?? []).map((_, i) => `/api/admin/orders/${o.serial}/photos/${i}`),
-      },
-      history: db
-        .prepare('SELECT at, actor, action, changes FROM order_history WHERE order_id = ? ORDER BY id')
-        .all(id)
-        .map((h) => ({ ...h, changes: parseJson(h.changes) })),
-      change_requests: db
-        .prepare('SELECT id, kind, details, status, created_at, resolved_at FROM change_requests WHERE order_id = ? ORDER BY id')
-        .all(id)
-        .map((c) => ({ ...c, details: parseJson(c.details) })),
-    });
+  router.get('/orders/:serial', (req, res, next) => {
+    try {
+      res.json(getAdminOrder(db, req.params.serial));
+    } catch (err) {
+      if (err instanceof OrderError) return res.status(err.status).json({ error: err.message });
+      next(err);
+    }
   });
+
+  // ---- order actions (all logged in order_history, Excel re-synced) ----
+  router.patch('/orders/:serial', act((req) => editOrder(db, req.params.serial, body(req))));
+  router.post('/orders/:serial/confirm', act((req) => confirmOrder(db, req.params.serial, body(req))));
+  router.post('/orders/:serial/status', act((req) => setStatus(db, req.params.serial, String(body(req).status ?? '').toUpperCase())));
+  router.post('/orders/:serial/cancel', act((req) => cancelOrder(db, req.params.serial, body(req))));
+  router.post('/orders/:serial/rebook', act((req) => rebookOrder(db, req.params.serial, body(req).changes ?? {}), 201));
+
+  // ---- customer change requests ----
+  router.get('/change-requests', (req, res, next) => {
+    try {
+      res.json({ requests: listChangeRequests(db, String(req.query.status ?? 'PENDING').toUpperCase()) });
+    } catch (err) {
+      if (err instanceof OrderError) return res.status(err.status).json({ error: err.message });
+      next(err);
+    }
+  });
+  router.post('/change-requests/:id/approve', act((req) => approveChangeRequest(db, reqId(req), body(req))));
+  router.post('/change-requests/:id/reject', act((req) => rejectChangeRequest(db, reqId(req), body(req))));
 
   /** Custom-cake reference photo (admin only — customer uploads are never public). */
   router.get('/orders/:serial/photos/:index', (req, res) => {

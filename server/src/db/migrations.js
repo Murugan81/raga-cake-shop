@@ -112,6 +112,15 @@ export const migrations = [
   );
   CREATE INDEX idx_change_requests_status ON change_requests(status);
   `,
+
+  /* 2: cancel / rebook details, admin note on change requests */ `
+  ALTER TABLE orders ADD COLUMN cancelled_at  TEXT;
+  ALTER TABLE orders ADD COLUMN cancel_reason TEXT;
+  ALTER TABLE orders ADD COLUMN refund_amount INTEGER CHECK (refund_amount >= 0);  -- advance to give back
+  ALTER TABLE orders ADD COLUMN rebooked_from TEXT;                                -- serial of the old order
+  ALTER TABLE orders ADD COLUMN rebooked_to   TEXT;                                -- serial of the new order
+  ALTER TABLE change_requests ADD COLUMN admin_note TEXT;
+  `,
 ];
 
 export function migrate(db) {

@@ -1,26 +1,12 @@
-import crypto from 'node:crypto';
 import { getSettings } from '../settings.js';
 import { checkDeliverySlot } from '../availability.js';
 import { CUSTOM_TYPE, earliestSlot, isLimitedStock } from '../booking-rules.js';
 import { getInShopStock, stockDay } from '../menu.js';
-import { nextSerial } from '../serial.js';
 import { validateOrderInput } from './validate.js';
 import { checkPhotos, removeFiles, savePhotos } from '../uploads.js';
+import { OrderError, addHistory, deliveryCharge, insertOrder, priceItem } from './common.js';
 
-export class OrderError extends Error {
-  constructor(message, fields = {}, extra = {}) {
-    super(message);
-    this.fields = fields;
-    this.extra = extra;
-  }
-}
-
-/** Delivery charge by distance band; "order value" for the near-rate threshold = cake price. */
-export function deliveryCharge(fulfilment, band, cakePrice, d) {
-  if (fulfilment !== 'DELIVERY') return 0;
-  if (band === 'FAR') return d.far;
-  return cakePrice >= d.near_threshold ? d.near_at_or_above : d.near_below;
-}
+export { OrderError, deliveryCharge };
 
 /**
  * Validate and save a new booking (status PENDING). Prices, serial, stock and
@@ -54,24 +40,7 @@ export function createOrder(db, body, photos = [], now = new Date()) {
       }
 
       // --- price (server-side only) ---
-      let cakeName, cakePrice, custom = null;
-      if (v.cake_type === CUSTOM_TYPE) {
-        const flavours = db
-          .prepare(`SELECT id, name FROM cakes WHERE active = 1 AND id IN (${v.custom.flavour_ids.map(() => '?').join(',')})`)
-          .all(...v.custom.flavour_ids);
-        if (flavours.length !== v.custom.flavour_ids.length) {
-          throw new OrderError('Some flavours are not available', { 'custom.flavour_ids': 'Some flavours are not available' });
-        }
-        const names = v.custom.flavour_ids.map((id) => flavours.find((f) => f.id === id).name);
-        cakeName = `Custom cake (${names.join(' + ')})`;
-        cakePrice = Math.round(v.weight_kg * s.custom_cake.price_per_kg);
-        custom = { ...v.custom, flavours: names };
-      } else {
-        const row = db.prepare('SELECT price FROM cake_prices WHERE cake_id = ? AND weight_kg = ?').get(v.cake_id, v.weight_kg);
-        if (!row) throw new OrderError('This weight is not available for this cake', { weight_kg: 'Not available for this cake' });
-        cakeName = slot.cake.name;
-        cakePrice = row.price;
-      }
+      const { cakeName, cakePrice, custom } = priceItem(db, s, v, slot.cake);
       const delivery = deliveryCharge(v.fulfilment, v.distance_band, cakePrice, s.delivery);
 
       // --- Limited-stock weights: take a ready piece only when the slot needs it
@@ -97,12 +66,7 @@ export function createOrder(db, body, photos = [], now = new Date()) {
         custom.photos = savedPhotos;
       }
 
-      const serial = nextSerial(db, now);
-      const token = crypto.randomBytes(24).toString('base64url');
-      const order = {
-        serial,
-        receipt_token: token,
-        booked_at: now.toISOString(),
+      const order = insertOrder(db, {
         occasion: v.occasion,
         occasion_other: v.occasion_other,
         cake_type: v.cake_type,
@@ -124,15 +88,10 @@ export function createOrder(db, body, photos = [], now = new Date()) {
         cake_price: cakePrice,
         delivery_charge: delivery,
         est_total: cakePrice + delivery,
-      };
-      const cols = Object.keys(order);
-      const { lastInsertRowid: id } = db
-        .prepare(`INSERT INTO orders (${cols.join(', ')}) VALUES (${cols.map((c) => '@' + c).join(', ')})`)
-        .run(order);
-      db.prepare("INSERT INTO order_history (order_id, at, actor, action, changes) VALUES (?, ?, 'CUSTOMER', 'CREATED', ?)")
-        .run(id, now.toISOString(), JSON.stringify({ status: [null, 'PENDING'], from_shop_stock: fromShopStock }));
+      }, now);
+      addHistory(db, order.id, now, 'CUSTOMER', 'CREATED', { status: [null, 'PENDING'], from_shop_stock: fromShopStock });
 
-      return publicOrder({ ...order, id, status: 'PENDING', custom_details: custom }, s);
+      return publicOrder(order, s);
     })();
   } catch (err) {
     removeFiles(savedPhotos); // DB rolled back -> don't leave orphan photos

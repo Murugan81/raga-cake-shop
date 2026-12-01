@@ -243,3 +243,46 @@ describe('brute-force protection', () => {
     }
   });
 });
+
+describe('order actions over HTTP', () => {
+  const send = (method, p, body, headers = XHR) =>
+    fetch(`${url}${p}`, { method, headers: { 'content-type': 'application/json', cookie, ...headers }, body: JSON.stringify(body) });
+
+  test('confirm -> Excel "Booking Confirm" row; errors use the right status codes', async () => {
+    const s = orders[1].serial;
+    let r = await send('POST', `/api/admin/orders/${s}/confirm`, { advance_paid: true, admin_notes: 'Call first' });
+    assert.equal(r.status, 200);
+    const o = await r.json();
+    assert.deepEqual([o.status, o.final_total, o.advance_amount], ['CONFIRMED', o.est_total, Math.ceil(o.est_total / 2)]);
+
+    await excel.flush();
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(excel.file);
+    const rows = [];
+    wb.getWorksheet('Booking Confirm').eachRow((row) => rows.push(row.values.slice(1)));
+    assert.ok(rows.some((x) => x[0] === s && x[11] === 'Advance paid. Call first'));
+
+    assert.equal((await send('POST', `/api/admin/orders/${s}/confirm`, {})).status, 409);
+    assert.equal((await send('POST', '/api/admin/orders/NOPE-1/confirm', {})).status, 404);
+    r = await send('PATCH', `/api/admin/orders/${s}`, { mobile: '1' });
+    assert.equal(r.status, 400);
+    assert.ok((await r.json()).fields.mobile);
+  });
+
+  test('actions need the login and the CSRF header', async () => {
+    const s = orders[1].serial;
+    assert.equal((await send('POST', `/api/admin/orders/${s}/status`, { status: 'READY' }, {})).status, 403);
+    assert.equal((await fetch(`${url}/api/admin/orders/${s}/status`, { method: 'POST', headers: { ...XHR, 'content-type': 'application/json' }, body: '{"status":"READY"}' })).status, 401);
+    assert.equal((await send('POST', `/api/admin/orders/${s}/status`, { status: 'READY' })).status, 200);
+  });
+
+  test('rebook returns 201 with the new order; change-request list', async () => {
+    const r = await send('POST', `/api/admin/orders/${orders[0].serial}/rebook`, { changes: { delivery_date: '2026-12-10' } });
+    assert.equal(r.status, 201);
+    assert.equal((await r.json()).rebooked_from, orders[0].serial);
+    const list = await (await get('/api/admin/change-requests')).json();
+    assert.deepEqual(list, { requests: [] });
+    assert.equal((await get('/api/admin/change-requests?status=bad')).status, 400);
+    assert.equal((await send('POST', '/api/admin/change-requests/abc/approve', {})).status, 404);
+  });
+});
