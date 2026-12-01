@@ -14,7 +14,8 @@
     "build": "npm run build --workspace client",
     "start": "npm run start --workspace server",
     "test": "npm test --workspace server && npm test --workspace client",
-    "hash-password": "npm run hash-password --workspace server --silent"
+    "hash-password": "npm run hash-password --workspace server --silent",
+    "backup": "npm run backup --workspace server --silent"
   },
   "engines": {
     "node": ">=22"

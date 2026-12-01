@@ -94,7 +94,23 @@ Everything that matters is in the data folder (`/app/data` in Docker):
 | `uploads/custom/`, `uploads/payments/` | Customers' reference photos and payment screenshots |
 | `media/uploads/` | Photos and music the owner uploaded in the Media tab |
 
-Back up the whole folder every day. How backups are scheduled on the server is described in the deployment section.
+### Backups
+
+```bash
+npm run backup        # locally
+node server/scripts/backup.js        # inside the container (Coolify scheduled task)
+```
+
+- Creates `backups/shop-backup-YYYYMMDD-HHMM.tar.gz` in the data folder, or in `BACKUP_DIR` if set. It contains:
+  - a consistent copy of the database (SQLite online backup, checked for integrity)
+  - the Excel file
+  - customer uploads and media uploads
+- Backups older than `BACKUP_KEEP_DAYS` (default 14) are deleted.
+- Also copy backups off the server. Scheduling, off-server copies and restoring are covered in [DEPLOY.md](DEPLOY.md).
+
+## Deployment
+
+Step-by-step Coolify checklist: [DEPLOY.md](DEPLOY.md). It covers the domain, SSL, environment variables, the persistent volume, auto-deploy, the daily backup task and restore.
 
 ## Admin panel (`/admin`)
 
