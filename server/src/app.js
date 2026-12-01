@@ -54,6 +54,7 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
       name, short_name, owner, address, phone, whatsapp, email, logo,
       currency_symbol: shop.locale.currency_symbol,
       language: shop.locale.language,
+      utc_offset_minutes: shop.locale.utc_offset_minutes,
       occasions: shop.occasions,
       hours: { open_time: s.open_time, close_time: s.close_time, open_days: s.open_days },
       policies: { cancel_window_hours: s.cancel_window_hours, advance_percent: s.advance_percent, delivery: s.delivery },

@@ -15,7 +15,8 @@ function readMax() {
   }
 }
 
-export function NavBar() {
+/** homePath: where ⌂ goes ('/' for customers, '/admin' in the admin panel). */
+export function NavBar({ homePath = '/', title }) {
   const navigate = useNavigate();
   const location = useLocation();
   const navType = useNavigationType();
@@ -45,8 +46,8 @@ export function NavBar() {
         <button type="button" className={btn} aria-label="Forward" onClick={() => navigate(1)} disabled={idx >= maxIdx}>
           <Icon name="forward" />
         </button>
-        <Link to="/" className="mx-1 min-w-0 flex-1 truncate text-center text-base font-bold text-brand">
-          {shop?.short_name ?? ''}
+        <Link to={homePath} className="mx-1 min-w-0 flex-1 truncate text-center text-base font-bold text-brand">
+          {title ?? shop?.short_name ?? ''}
         </Link>
         <button type="button" className={btn} aria-label="Scroll to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <Icon name="up" />
@@ -58,7 +59,7 @@ export function NavBar() {
         <button type="button" className={btn} aria-label="Refresh" onClick={() => window.location.reload()}>
           <Icon name="refresh" />
         </button>
-        <button type="button" className={btn} aria-label="Home" onClick={() => navigate('/')} disabled={location.pathname === '/'}>
+        <button type="button" className={btn} aria-label="Home" onClick={() => navigate(homePath)} disabled={location.pathname === homePath}>
           <Icon name="home" />
         </button>
       </nav>

@@ -1,0 +1,40 @@
+// Admin API calls. Session = HttpOnly cookie set by /api/admin/login.
+// Every call sends X-Requested-With (the server's CSRF guard for admin actions).
+import { ApiError } from './api.js';
+
+export class AuthError extends ApiError {}
+
+async function call(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    credentials: 'same-origin',
+    headers: { 'X-Requested-With': 'shop-admin', ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* not JSON */
+  }
+  if (res.status === 401) throw new AuthError(data?.error ?? 'Please log in', 401, data);
+  if (!res.ok) throw new ApiError(data?.error ?? 'Something went wrong', res.status, data);
+  return data;
+}
+
+const enc = encodeURIComponent;
+export const adminApi = {
+  login: (username, password) => call('POST', '/api/admin/login', { username, password }),
+  logout: () => call('POST', '/api/admin/logout', {}),
+  me: () => call('GET', '/api/admin/me'),
+  orders: (query) => call('GET', `/api/admin/orders?${new URLSearchParams(query)}`),
+  order: (serial) => call('GET', `/api/admin/orders/${enc(serial)}`),
+  edit: (serial, changes) => call('PATCH', `/api/admin/orders/${enc(serial)}`, changes),
+  confirm: (serial, body) => call('POST', `/api/admin/orders/${enc(serial)}/confirm`, body),
+  status: (serial, status) => call('POST', `/api/admin/orders/${enc(serial)}/status`, { status }),
+  cancel: (serial, body) => call('POST', `/api/admin/orders/${enc(serial)}/cancel`, body),
+  rebook: (serial, changes) => call('POST', `/api/admin/orders/${enc(serial)}/rebook`, { changes }),
+  requests: (status = 'PENDING') => call('GET', `/api/admin/change-requests?status=${enc(status)}`),
+  approve: (id, body) => call('POST', `/api/admin/change-requests/${id}/approve`, body),
+  reject: (id, body) => call('POST', `/api/admin/change-requests/${id}/reject`, body),
+};

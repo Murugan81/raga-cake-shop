@@ -8,11 +8,22 @@ import Order from './pages/Order.jsx';
 import Thanks from './pages/Thanks.jsx';
 import Track from './pages/Track.jsx';
 import Receipt from './pages/Receipt.jsx';
+import AdminShell from './pages/admin/AdminShell.jsx';
+import AdminLogin from './pages/admin/Login.jsx';
+import AdminOrders from './pages/admin/Orders.jsx';
+import AdminOrderDetail from './pages/admin/OrderDetail.jsx';
+import AdminRequests from './pages/admin/Requests.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
   return (
     <Routes>
+      <Route path="admin/login" element={<AdminLogin />} />
+      <Route path="admin" element={<AdminShell />}>
+        <Route index element={<AdminOrders />} />
+        <Route path="orders/:serial" element={<AdminOrderDetail />} />
+        <Route path="requests" element={<AdminRequests />} />
+      </Route>
       <Route element={<AppShell />}>
         <Route index element={<Home />} />
         <Route path="menu" element={<Menu />} />
