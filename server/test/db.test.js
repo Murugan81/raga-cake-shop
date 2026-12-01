@@ -35,7 +35,7 @@ test('menu is seeded with 7 Regular + 5 Signature cakes and correct prices', () 
   assert.deepEqual(prices('Red Velvet'), { 0.5: 650, 1: 1300, 1.5: 1950 });
   assert.deepEqual(prices('Wine Cake'), { 0.5: 750, 1: 1500, 1.5: 2250 });
   assert.deepEqual(prices('Fruit & Nut'), { 0.5: 550, 1: 1100, 1.5: 1650 });
-  assert.deepEqual(menu.custom, { price_per_kg: 800, min_kg: 1, step_kg: 0.5 });
+  assert.deepEqual(menu.custom, { price_per_kg: 800, min_kg: 1, max_kg: 10, step_kg: 0.5 });
 });
 
 test('re-running migrations and seeds changes nothing and keeps admin edits', () => {
@@ -80,4 +80,40 @@ test('serial counter rolls back with a failed order transaction', () => {
 test('database constraints reject bad data', () => {
   assert.throws(() => db.prepare("INSERT INTO cakes (name, type) VALUES ('X', 'MEGA')").run(), /CHECK/);
   assert.throws(() => db.prepare('INSERT INTO cake_prices (cake_id, weight_kg, price) VALUES (9999, 1, 100)').run(), /FOREIGN KEY/);
+});
+
+test('menu badges use Signature 1/2 kg daily stock', async () => {
+  const { istDate } = await import('../src/time.js');
+  const now = new Date();
+  const rv = db.prepare("SELECT id FROM cakes WHERE name = 'Red Velvet'").get().id;
+  const half = () => getPublicMenu(db, now).cakes.find((c) => c.id === rv).prices.find((p) => p.weight_kg === 0.5);
+
+  assert.deepEqual([half().ready, half().in_shop_stock], ['LONG_PREP', 0]); // no stock set today -> default 0
+  db.prepare('INSERT INTO daily_stock (cake_id, day, qty) VALUES (?, ?, 2)').run(rv, istDate(now));
+  assert.deepEqual([half().ready, half().in_shop_stock], ['IN_SHOP', 2]);
+
+  const bf = getPublicMenu(db, now).cakes.find((c) => c.name === 'Black Forest').prices;
+  assert.deepEqual(bf.map((p) => p.ready), ['IN_SHOP', 'IN_SHOP', 'LONG_PREP']);
+  assert.equal(bf[0].in_shop_stock, undefined);
+});
+
+test('availability lookup validates cake, type and weight', async () => {
+  const { getAvailability, checkDeliverySlot } = await import('../src/availability.js');
+  const bf = db.prepare("SELECT id FROM cakes WHERE name = 'Black Forest'").get().id;
+  const rv = db.prepare("SELECT id FROM cakes WHERE name = 'Red Velvet'").get().id;
+
+  assert.match(getAvailability(db, { type: 'MEGA' }).error, /cake type/);
+  assert.match(getAvailability(db, { type: 'REGULAR' }).error, /Choose a cake/);
+  assert.match(getAvailability(db, { type: 'SIGNATURE', cakeId: bf, weightKg: 1 }).error, /not available/);
+  assert.match(getAvailability(db, { type: 'REGULAR', cakeId: bf, weightKg: 1.5 }).error, /Allowed weights/);
+  assert.ok(getAvailability(db, { type: 'CUSTOM', weightKg: 2 }).days.length > 0);
+
+  db.prepare('UPDATE cakes SET active = 0 WHERE id = ?').run(rv);
+  assert.match(getAvailability(db, { type: 'SIGNATURE', cakeId: rv, weightKg: 1 }).error, /not available/);
+  db.prepare('UPDATE cakes SET active = 1 WHERE id = ?').run(rv);
+
+  // 2 Dec 10:00 IST, Regular 2 kg -> 18:00 earliest
+  const now = new Date('2026-12-02T04:30:00Z');
+  assert.equal(checkDeliverySlot(db, { type: 'REGULAR', cakeId: bf, weightKg: 2 }, '2026-12-02', '18:00', now).ok, true);
+  assert.equal(checkDeliverySlot(db, { type: 'REGULAR', cakeId: bf, weightKg: 2 }, '2026-12-02', '17:30', now).ok, false);
 });

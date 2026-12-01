@@ -5,6 +5,7 @@ import express from 'express';
 import { config } from './config.js';
 import { db } from './db/index.js';
 import { getPublicMenu } from './menu.js';
+import { getAvailability } from './availability.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(__dirname, '../../client/dist');
@@ -21,6 +22,18 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/menu', (_req, res) => {
   res.json(getPublicMenu(db));
+});
+
+// Valid delivery slots for a cake + weight, e.g. /api/availability?type=REGULAR&cake_id=1&weight=2
+app.get('/api/availability', (req, res) => {
+  const { type, cake_id, weight } = req.query;
+  const result = getAvailability(db, {
+    type: typeof type === 'string' ? type.toUpperCase() : undefined,
+    cakeId: cake_id === undefined ? undefined : Number(cake_id),
+    weightKg: weight === undefined ? undefined : Number(weight),
+  });
+  if (result.error) return res.status(400).json(result);
+  res.json(result);
 });
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));

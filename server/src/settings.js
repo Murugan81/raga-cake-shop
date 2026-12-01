@@ -5,7 +5,8 @@ import { config } from './config.js';
 export const DEFAULT_SETTINGS = {
   open_time: '09:30',
   close_time: '22:00',
-  slot_minutes: 30,
+  slot_minutes: 30,               // hand-over slots run from open_time to close_time - slot_minutes
+  max_advance_days: 30,           // how far ahead customers can book
 
   // Booking time rules (section 4)
   in_shop_ready_minutes: 30,      // Regular 1/2 & 1 kg, Signature 1/2 kg while in stock
@@ -24,6 +25,7 @@ export const DEFAULT_SETTINGS = {
   custom_price_per_kg: 800,
   custom_min_kg: 1,
   custom_step_kg: 0.5,
+  custom_max_kg: 10,
   custom_max_photos: 3,
   custom_max_photo_mb: 5,
 
