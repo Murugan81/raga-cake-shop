@@ -1,0 +1,19 @@
+# Local testing only. Production runs in Coolify (Dockerfile build pack).
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /app/data
+      TZ: Asia/Kolkata
+    volumes:
+      - raga-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  raga-data:
