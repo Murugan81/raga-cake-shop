@@ -14,6 +14,7 @@
   "locale": {
     "currency": "INR",
     "currency_symbol": "₹",
+    "phone_country_code": "91",
     "language": "en-IN",
     "timezone": "Asia/Kolkata",
     "utc_offset_minutes": 330
@@ -31,14 +32,33 @@
     "excel_filename": "raga-orders.xlsx"
   },
   "occasions": [
-    { "code": "BIRTHDAY", "label": "Birthday" },
-    { "code": "WEDDING", "label": "Wedding Day" },
-    { "code": "OTHER", "label": "Other Celebration", "needs_text": true, "placeholder": "Anniversary, Baby shower, …" }
+    {
+      "code": "BIRTHDAY",
+      "label": "Birthday"
+    },
+    {
+      "code": "WEDDING",
+      "label": "Wedding Day"
+    },
+    {
+      "code": "OTHER",
+      "label": "Other Celebration",
+      "needs_text": true,
+      "placeholder": "Anniversary, Baby shower, …"
+    }
   ],
   "settings": {
     "open_time": "09:30",
     "close_time": "22:00",
-    "open_days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+    "open_days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+    ],
     "slot_minutes": 30,
     "max_advance_days": 30,
     "in_shop_ready_minutes": 30,
@@ -46,8 +66,33 @@
     "custom_min_hours": 24,
     "cancel_window_hours": 3,
     "cake_types": {
-      "REGULAR": { "label": "Regular Cakes", "weights": [0.5, 1, 2], "in_shop_weights": [0.5, 1], "limited_stock_weights": [] },
-      "SIGNATURE": { "label": "Signature Cakes", "weights": [0.5, 1, 1.5], "in_shop_weights": [0.5], "limited_stock_weights": [0.5] }
+      "REGULAR": {
+        "label": "Regular Cakes",
+        "weights": [
+          0.5,
+          1,
+          2
+        ],
+        "in_shop_weights": [
+          0.5,
+          1
+        ],
+        "limited_stock_weights": []
+      },
+      "SIGNATURE": {
+        "label": "Signature Cakes",
+        "weights": [
+          0.5,
+          1,
+          1.5
+        ],
+        "in_shop_weights": [
+          0.5
+        ],
+        "limited_stock_weights": [
+          0.5
+        ]
+      }
     },
     "limited_stock_default": 0,
     "custom_cake": {

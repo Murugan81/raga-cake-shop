@@ -8,6 +8,7 @@ import { getPublicMenu } from './menu.js';
 import { getAvailability } from './availability.js';
 import { ordersRouter } from './routes/orders.js';
 import { adminRouter } from './routes/admin.js';
+import { customerRouter } from './routes/customer.js';
 import { loadAuthConfig } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -71,6 +72,7 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
 
   app.use('/api/orders', ordersRouter(db, { onChange: () => excel?.schedule() }));
   app.use('/api/admin', adminRouter(db, { auth, excel }));
+  app.use('/api', customerRouter(db));
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 

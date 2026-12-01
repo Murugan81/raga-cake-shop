@@ -9,4 +9,7 @@ export const config = {
   port: Number(process.env.PORT) || 3000,
   env: process.env.NODE_ENV || 'development',
   dataDir: path.resolve(process.env.DATA_DIR || './data'),
+  // Public address of the site, used in receipt links sent on WhatsApp.
+  // Defaults to https://<shop.domain>; set PUBLIC_BASE_URL to override (e.g. local testing).
+  publicBaseUrl: (process.env.PUBLIC_BASE_URL || `https://${shop.shop.domain}`).replace(/\/+$/, ''),
 };

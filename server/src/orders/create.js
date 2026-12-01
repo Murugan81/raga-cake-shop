@@ -5,6 +5,7 @@ import { getInShopStock, stockDay } from '../menu.js';
 import { validateOrderInput } from './validate.js';
 import { checkPhotos, removeFiles, savePhotos } from '../uploads.js';
 import { OrderError, addHistory, deliveryCharge, insertOrder, priceItem } from './common.js';
+import { customerToShopLink, shopChatLink } from '../messages.js';
 
 export { OrderError, deliveryCharge };
 
@@ -130,5 +131,7 @@ export function publicOrder(o, s) {
     est_advance: Math.ceil((o.est_total * s.advance_percent) / 100),
     cancel_window_hours: s.cancel_window_hours,
     cancel_until: new Date(Date.parse(o.booked_at) + s.cancel_window_hours * 3_600_000).toISOString(),
+    whatsapp_url: customerToShopLink(o, s), // "Send to WhatsApp" button
+    chat_url: shopChatLink(o.serial),
   };
 }

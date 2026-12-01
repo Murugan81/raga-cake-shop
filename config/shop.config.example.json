@@ -14,6 +14,7 @@
   "locale": {
     "currency": "INR",
     "currency_symbol": "₹",
+    "phone_country_code": "91",
     "language": "en-IN",
     "timezone": "Asia/Kolkata",
     "utc_offset_minutes": 330

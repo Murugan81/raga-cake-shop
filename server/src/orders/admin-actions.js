@@ -7,6 +7,7 @@ import { resolveBookingItem } from '../availability.js';
 import { CUSTOM_TYPE, daySlots } from '../booking-rules.js';
 import { isDateStr, isTimeStr } from '../time.js';
 import { validateOrderInput } from './validate.js';
+import { receiptLink, receiptText, shopToCustomerLink } from '../messages.js';
 import {
   OrderError, addHistory, deliveryCharge, insertOrder, orderToInput, parseJson, priceItem, returnStockPiece,
 } from './common.js';
@@ -45,6 +46,9 @@ export function adminOrder(db, o) {
     advance_paid: !!o.advance_paid,
     balance: o.final_total == null ? null : o.final_total - (o.advance_paid ? o.advance_amount ?? 0 : 0),
     receipt_url: `/receipt/${o.serial}?k=${token}`,
+    receipt_link: receiptLink(o),                        // full https link
+    receipt_text: receiptText(o, getSettings(db)),       // "Send receipt on WhatsApp" text
+    whatsapp_receipt_url: shopToCustomerLink(o, getSettings(db)),
     custom: custom && {
       ...custom,
       photos: undefined,

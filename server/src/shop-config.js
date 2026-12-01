@@ -41,6 +41,8 @@ export function validateShopConfig(c) {
 
   const loc = c.locale ?? {};
   req(isStr(loc.currency) && isStr(loc.currency_symbol) && isStr(loc.language) && isStr(loc.timezone), 'locale: currency, currency_symbol, language, timezone required');
+  req(typeof loc.phone_country_code === 'string' && /^\d{1,3}$/.test(loc.phone_country_code), 'locale.phone_country_code: digits only, e.g. 91');
+  req(typeof shop.whatsapp !== 'string' || shop.whatsapp.startsWith(loc.phone_country_code ?? ''), 'shop.whatsapp: must start with locale.phone_country_code');
   req(isInt(Math.abs(loc.utc_offset_minutes ?? NaN)) && Math.abs(loc.utc_offset_minutes) <= 840, 'locale.utc_offset_minutes: whole minutes, e.g. 330 for India');
 
   const th = c.theme ?? {};
