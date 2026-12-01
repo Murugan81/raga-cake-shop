@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { shop } from './config.js';
+import { loadMedia } from './shop-config.js';
 import { getSettings } from './settings.js';
 import { getPublicMenu } from './menu.js';
 import { getAvailability } from './availability.js';
@@ -43,6 +44,8 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
     res.json({ status: 'ok', db: ok === 1, time: new Date().toISOString() });
   });
 
+  const media = loadMedia();
+
   // Public shop details for the app (header, footer, contact page, WhatsApp/Call buttons)
   app.get('/api/shop', (_req, res) => {
     const s = getSettings(db);
@@ -53,6 +56,8 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
       language: shop.locale.language,
       occasions: shop.occasions,
       hours: { open_time: s.open_time, close_time: s.close_time, open_days: s.open_days },
+      policies: { cancel_window_hours: s.cancel_window_hours, advance_percent: s.advance_percent, delivery: s.delivery },
+      music: media.music.map((m) => ({ src: `/media/${m.file}`, title: m.title ?? '' })),
     });
   });
 

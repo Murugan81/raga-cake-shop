@@ -1,33 +1,24 @@
-import { useEffect, useState } from 'react';
+import { Route, Routes } from 'react-router';
+import { AppShell } from './components/AppShell.jsx';
+import Home from './pages/Home.jsx';
+import Menu from './pages/Menu.jsx';
+import Contact from './pages/Contact.jsx';
+import Faq from './pages/Faq.jsx';
+import ComingSoon from './pages/ComingSoon.jsx';
+import NotFound from './pages/NotFound.jsx';
 
-const time12 = (hhmm) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-};
-const days = (d) => (d.length === 7 ? 'Open all days' : `Open ${d.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ')}`);
-
-// Placeholder screen — confirms frontend, Tailwind, theme and API are wired up.
-// All shop details come from /api/shop (config/shop.config.json).
 export default function App() {
-  const [shop, setShop] = useState(null);
-  const [health, setHealth] = useState(null);
-
-  useEffect(() => {
-    fetch('/api/shop').then((r) => r.json()).then(setShop).catch(() => setShop(false));
-    fetch('/api/health').then((r) => r.json()).then(setHealth).catch(() => setHealth({ status: 'down' }));
-  }, []);
-
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-3xl font-bold text-brand">{shop ? shop.name : shop === false ? 'Offline' : '…'}</h1>
-      {shop && (
-        <p>
-          {days(shop.hours.open_days)} · {time12(shop.hours.open_time)} – {time12(shop.hours.close_time)}
-        </p>
-      )}
-      <p className="text-sm opacity-70">
-        API: {health ? `${health.status}${health.db ? ' · DB ok' : ''}` : 'checking…'}
-      </p>
-    </div>
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<Home />} />
+        <Route path="menu" element={<Menu />} />
+        <Route path="order" element={<ComingSoon title="Order a cake" />} />
+        <Route path="track" element={<ComingSoon title="Track / change order" />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="faq" element={<Faq />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }

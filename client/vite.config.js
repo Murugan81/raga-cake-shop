@@ -30,6 +30,10 @@ function shopConfig() {
 
 export default defineConfig({
   plugins: [shopConfig(), react(), tailwindcss()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./test/setup.js'],
+  },
   server: {
     host: true,
     port: 5173,

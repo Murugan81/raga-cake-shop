@@ -113,6 +113,14 @@ export function loadShopConfig(dir = CONFIG_DIR) {
   return validateShopConfig(readJson(dir, 'shop.config.json'));
 }
 
+/** config/media.json: { images: [{file, source, licence}], music: [{file, title, source, licence}] } (files under /media). */
+export function loadMedia(dir = CONFIG_DIR) {
+  const m = readJson(dir, 'media.json');
+  const ok = (list) => Array.isArray(list) && list.every((x) => typeof x?.file === 'string' && /^[\w./-]+$/.test(x.file) && !x.file.includes('..'));
+  if (!ok(m.images ?? []) || !ok(m.music ?? [])) throw new Error('Invalid media.json: images/music need a "file" name inside /media');
+  return { images: m.images ?? [], music: m.music ?? [] };
+}
+
 export function loadMenuSeed(shopConfig, dir = CONFIG_DIR) {
   return validateMenuSeed(readJson(dir, 'menu.seed.json'), shopConfig);
 }

@@ -1,0 +1,156 @@
+import { describe, expect, test, vi, beforeEach } from 'vitest';
+import { render, screen, within, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { BrowserRouter } from 'react-router';
+import App from '../src/App.jsx';
+import { ShopDataProvider } from '../src/context/ShopData.jsx';
+import { mockApi } from './fixtures.js';
+
+function renderApp(path = '/', api = mockApi()) {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(api);
+  window.history.replaceState({ idx: 0 }, '', path);
+  render(<BrowserRouter><ShopDataProvider><App /></ShopDataProvider></BrowserRouter>);
+}
+const nav = () => within(screen.getByRole('navigation', { name: 'Page navigation' }));
+const tabs = () => within(screen.getByRole('navigation', { name: 'Main' }));
+
+describe('home', () => {
+  test('welcome screen with shop name, hours, WhatsApp and Call', async () => {
+    renderApp();
+    expect(await screen.findByRole('heading', { name: 'Test Cake Studio' })).toBeTruthy();
+    expect(screen.getAllByText(/Open all days · 9:30 AM – 10:00 PM/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: /^WhatsApp$/ }).getAttribute('href')).toBe('https://wa.me/919000000000?text=Hello!%20');
+    expect(screen.getByRole('link', { name: /^Call$/ }).getAttribute('href')).toBe('tel:+919000000000');
+    expect(screen.getByRole('link', { name: /Any doubt\? Chat with us/ })).toBeTruthy();
+  });
+
+  test('shows an error with "Try again" when offline, and recovers', async () => {
+    let fail = true;
+    const ok = mockApi();
+    renderApp('/', async (url) => (fail ? Promise.reject(new TypeError('offline')) : ok(url)));
+    expect(await screen.findByText(/Could not load the shop/)).toBeTruthy();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'Test Cake Studio' })).toBeTruthy();
+  });
+});
+
+describe('navigation bar: back, forward, home, top/bottom, refresh', () => {
+  test('back and forward follow the page history; home goes to the welcome screen', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByRole('heading', { name: 'Test Cake Studio' });
+    const back = () => nav().getByRole('button', { name: 'Back' });
+    const fwd = () => nav().getByRole('button', { name: 'Forward' });
+    const home = () => nav().getByRole('button', { name: 'Home' });
+    expect(back().disabled).toBe(true);
+    expect(fwd().disabled).toBe(true);
+    expect(home().disabled).toBe(true);
+
+    await user.click(tabs().getByRole('link', { name: 'Menu' }));
+    await screen.findByRole('heading', { name: 'Menu' });
+    expect(back().disabled).toBe(false);
+    expect(fwd().disabled).toBe(true);
+
+    await user.click(back());
+    await screen.findByRole('heading', { name: 'Test Cake Studio' });
+    await waitFor(() => expect(fwd().disabled).toBe(false));
+
+    await user.click(fwd());
+    await screen.findByRole('heading', { name: 'Menu' });
+    await waitFor(() => expect(fwd().disabled).toBe(true));
+
+    await user.click(home());
+    await screen.findByRole('heading', { name: 'Test Cake Studio' });
+    expect(window.location.pathname).toBe('/');
+  });
+
+  test('scroll to top / bottom', async () => {
+    renderApp();
+    await screen.findByRole('heading', { name: 'Test Cake Studio' });
+    await userEvent.click(nav().getByRole('button', { name: 'Scroll to top' }));
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'smooth' });
+    await userEvent.click(nav().getByRole('button', { name: 'Scroll to bottom' }));
+    expect(window.scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+  });
+
+  test('refresh reloads the page', async () => {
+    const reload = vi.fn();
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload, pathname: '/' });
+    renderApp();
+    await screen.findByRole('heading', { name: 'Test Cake Studio' });
+    await userEvent.click(nav().getByRole('button', { name: 'Refresh' }));
+    expect(reload).toHaveBeenCalled();
+  });
+});
+
+describe('menu', () => {
+  beforeEach(() => renderApp('/menu'));
+
+  test('cards with prices per weight and availability badges', async () => {
+    const card = await screen.findByRole('button', { name: /Black Forest/ });
+    expect(within(card).getByText('½ kg')).toBeTruthy();
+    expect(within(card).getByText('₹1,800')).toBeTruthy();
+    expect(within(card).getByText('In shop · ~30 min')).toBeTruthy();
+    expect(within(card).getByText('Needs 8 hours')).toBeTruthy();
+    expect(within(screen.getByRole('button', { name: /Vanilla/ })).getByText('Eggless')).toBeTruthy();
+  });
+
+  test('tabs switch cake type (also with arrow keys) and show limited stock', async () => {
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('tab', { name: 'Signature Cakes' }));
+    expect(screen.getByText('Only 2 in shop · ~30 min')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Black Forest/ })).toBeNull();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Customize Cake' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText(/₹800 per kg/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Design my cake' }).getAttribute('href')).toBe('/order?type=CUSTOM');
+  });
+
+  test('arrow keys move between cakes; Enter opens; Esc closes and returns focus', async () => {
+    const user = userEvent.setup();
+    await screen.findByRole('button', { name: /Black Forest/ });
+    await user.keyboard('{ArrowRight}'); // nothing focused: starts at the first card
+    expect(document.activeElement.textContent).toMatch(/Black Forest/);
+    await user.keyboard('{ArrowRight}');
+    expect(document.activeElement.textContent).toMatch(/Vanilla/);
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement.textContent).toMatch(/Pineapple/);
+    await user.keyboard('{End}{ArrowLeft}');
+    expect(document.activeElement.textContent).toMatch(/Vanilla/);
+
+    await user.keyboard('{Enter}');
+    const dialog = screen.getByRole('dialog', { name: 'Vanilla' });
+    expect(within(dialog).getByText('Vanilla included')).toBeTruthy();
+    expect(within(dialog).getByRole('link', { name: 'Book this cake' }).getAttribute('href')).toBe('/order?cake=2');
+    await user.keyboard('{ArrowRight}'); // arrows don't move the cards behind an open sheet
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement.textContent).toMatch(/Vanilla/);
+  });
+
+  test('tap opens the detail sheet; ✕ closes it', async () => {
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Black Forest/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Black Forest' });
+    expect(within(dialog).getAllByText('₹900').length).toBe(1);
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('FAQ and contact use the shop settings', () => {
+  test('faq answers', async () => {
+    renderApp('/faq');
+    expect(await screen.findByText(/free of charge within 3 hours of booking/)).toBeTruthy();
+    expect(screen.getByText(/Above 3 km: ₹250/)).toBeTruthy();
+    expect(screen.getByText(/Regular Cakes: ½ kg, 1 kg, 2 kg\./)).toBeTruthy();
+    expect(screen.getByText(/Yes: Vanilla\./)).toBeTruthy();
+  });
+
+  test('contact page', async () => {
+    renderApp('/contact');
+    expect(await screen.findByText('Owner: Test Owner')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Address/ }).getAttribute('href')).toContain('google.com/maps/search');
+  });
+});

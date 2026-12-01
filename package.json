@@ -13,7 +13,7 @@
     "dev:client": "npm run dev --workspace client",
     "build": "npm run build --workspace client",
     "start": "npm run start --workspace server",
-    "test": "npm test --workspace server",
+    "test": "npm test --workspace server && npm test --workspace client",
     "hash-password": "npm run hash-password --workspace server --silent"
   },
   "engines": {
