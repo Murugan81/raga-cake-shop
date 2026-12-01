@@ -7,6 +7,8 @@ import { getSettings } from './settings.js';
 import { getPublicMenu } from './menu.js';
 import { getAvailability } from './availability.js';
 import { ordersRouter } from './routes/orders.js';
+import { adminRouter } from './routes/admin.js';
+import { loadAuthConfig } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.resolve(__dirname, '../../client/dist');
@@ -14,12 +16,25 @@ const clientDist = path.resolve(__dirname, '../../client/dist');
 /**
  * @param db       better-sqlite3 database
  * @param options.excel  write queue from createExcelSync(); rebuilt after every order change
+ * @param options.auth   admin login config from loadAuthConfig() (defaults to env vars)
  */
-export function createApp(db, { excel } = {}) {
+export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // behind Coolify's proxy: real client IP for rate limits
   app.use(express.json({ limit: '100kb' }));
+
+  // Basic security headers (HTTPS itself is handled by Coolify's proxy).
+  app.use((_req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer', // receipt links carry a secret token
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    });
+    if (auth.secureCookie) res.set('Strict-Transport-Security', 'max-age=31536000');
+    next();
+  });
 
   // ---- API ----
   app.get('/api/health', (_req, res) => {
@@ -55,6 +70,7 @@ export function createApp(db, { excel } = {}) {
   });
 
   app.use('/api/orders', ordersRouter(db, { onChange: () => excel?.schedule() }));
+  app.use('/api/admin', adminRouter(db, { auth, excel }));
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
