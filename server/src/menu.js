@@ -1,10 +1,15 @@
 import { getSettings } from './settings.js';
-import { readinessFor } from './booking-rules.js';
+import { effectiveStart, readinessFor } from './booking-rules.js';
 import { istDate } from './time.js';
 
-/** Signature 1/2 kg pieces in the shop today (admin's count, else the default setting). */
+/** The shop day whose stock applies: today, or the next opening day for out-of-hours bookings. */
+export function stockDay(now, settings) {
+  return istDate(effectiveStart(now, settings));
+}
+
+/** Signature 1/2 kg pieces in the shop on that day (admin's count, else the default setting). */
 export function getInShopStock(db, cakeId, now = new Date(), settings = getSettings(db)) {
-  const row = db.prepare('SELECT qty FROM daily_stock WHERE cake_id = ? AND day = ?').get(cakeId, istDate(now));
+  const row = db.prepare('SELECT qty FROM daily_stock WHERE cake_id = ? AND day = ?').get(cakeId, stockDay(now, settings));
   return row ? row.qty : settings.signature_half_default_stock;
 }
 

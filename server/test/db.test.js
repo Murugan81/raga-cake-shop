@@ -1,4 +1,4 @@
-import { test, before } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,6 +14,10 @@ before(async () => {
   ({ getPublicMenu } = await import('../src/menu.js'));
   ({ migrate } = await import('../src/db/migrations.js'));
   ({ seedMenu } = await import('../src/db/seed.js'));
+});
+after(() => {
+  db.close();
+  fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true });
 });
 
 test('schema is created', () => {
@@ -83,13 +87,13 @@ test('database constraints reject bad data', () => {
 });
 
 test('menu badges use Signature 1/2 kg daily stock', async () => {
-  const { istDate } = await import('../src/time.js');
+  const { stockDay } = await import('../src/menu.js');
   const now = new Date();
   const rv = db.prepare("SELECT id FROM cakes WHERE name = 'Red Velvet'").get().id;
   const half = () => getPublicMenu(db, now).cakes.find((c) => c.id === rv).prices.find((p) => p.weight_kg === 0.5);
 
   assert.deepEqual([half().ready, half().in_shop_stock], ['LONG_PREP', 0]); // no stock set today -> default 0
-  db.prepare('INSERT INTO daily_stock (cake_id, day, qty) VALUES (?, ?, 2)').run(rv, istDate(now));
+  db.prepare('INSERT INTO daily_stock (cake_id, day, qty) VALUES (?, ?, 2)').run(rv, stockDay(now, getSettings(db)));
   assert.deepEqual([half().ready, half().in_shop_stock], ['IN_SHOP', 2]);
 
   const bf = getPublicMenu(db, now).cakes.find((c) => c.name === 'Black Forest').prices;
