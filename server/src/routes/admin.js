@@ -11,6 +11,9 @@ import {
   checkLogin, clearSessionCookie, issueToken, requireAdmin, requireAjaxHeader, setSessionCookie,
 } from '../auth.js';
 import { OrderError } from '../orders/common.js';
+import { adminMenu, createCake, setStock, updateCake } from '../admin/menu-admin.js';
+import { adminSettings, updateSettings } from '../admin/settings-admin.js';
+import { customersWorkbook, listCustomers } from '../admin/customers.js';
 import {
   STATUSES, approveChangeRequest, cancelOrder, confirmOrder, editOrder, getAdminOrder, listChangeRequests,
   rebookOrder, rejectChangeRequest, setStatus,
@@ -212,6 +215,34 @@ export function adminRouter(db, { auth, excel }) {
     res.type(CONTENT_TYPES[path.extname(file)] ?? 'application/octet-stream');
     res.set('Content-Disposition', 'inline');
     res.sendFile(file);
+  });
+
+  // ---- menu manager, settings, customers (no Excel re-sync needed) ----
+  const plain = (fn, status = 200) => (req, res, next) => {
+    try {
+      res.status(status).json(fn(req));
+    } catch (err) {
+      if (err instanceof OrderError) return res.status(err.status).json({ error: err.message, fields: err.fields, ...err.extra });
+      next(err);
+    }
+  };
+  const idParam = (req) => (/^\d+$/.test(req.params.id) ? Number(req.params.id) : NaN);
+  router.get('/menu', plain(() => adminMenu(db)));
+  router.post('/cakes', plain((req) => createCake(db, body(req)), 201));
+  router.patch('/cakes/:id', plain((req) => updateCake(db, idParam(req), body(req))));
+  router.put('/stock', plain((req) => setStock(db, body(req))));
+  router.get('/settings', plain(() => adminSettings(db)));
+  router.patch('/settings', plain((req) => updateSettings(db, body(req))));
+  router.get('/customers', plain((req) => listCustomers(db, { q: req.query.q })));
+  router.get('/customers.xlsx', async (_req, res, next) => {
+    try {
+      const buf = await customersWorkbook(db);
+      res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.attachment('customers.xlsx');
+      res.send(Buffer.from(buf));
+    } catch (err) {
+      next(err);
+    }
   });
 
   /** Download the Excel workbook (brought up to date first). */

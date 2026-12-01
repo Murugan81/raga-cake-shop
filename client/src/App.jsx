@@ -13,6 +13,9 @@ import AdminLogin from './pages/admin/Login.jsx';
 import AdminOrders from './pages/admin/Orders.jsx';
 import AdminOrderDetail from './pages/admin/OrderDetail.jsx';
 import AdminRequests from './pages/admin/Requests.jsx';
+import AdminMenu from './pages/admin/MenuManager.jsx';
+import AdminSettings from './pages/admin/Settings.jsx';
+import AdminCustomers from './pages/admin/Customers.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -23,6 +26,9 @@ export default function App() {
         <Route index element={<AdminOrders />} />
         <Route path="orders/:serial" element={<AdminOrderDetail />} />
         <Route path="requests" element={<AdminRequests />} />
+        <Route path="menu" element={<AdminMenu />} />
+        <Route path="settings" element={<AdminSettings />} />
+        <Route path="customers" element={<AdminCustomers />} />
       </Route>
       <Route element={<AppShell />}>
         <Route index element={<Home />} />
