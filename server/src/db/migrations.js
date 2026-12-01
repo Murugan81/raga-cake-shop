@@ -1,0 +1,123 @@
+// Ordered schema migrations. Never edit a migration that has shipped — add a new one.
+// Applied version is tracked in SQLite's PRAGMA user_version.
+// Money is stored as whole rupees (INTEGER). Timestamps are ISO-8601 UTC; delivery
+// date/time are IST calendar values ('YYYY-MM-DD', 'HH:MM').
+export const migrations = [
+  /* 1: initial schema */ `
+  CREATE TABLE settings (
+    key         TEXT PRIMARY KEY,
+    value       TEXT NOT NULL,                       -- JSON
+    updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+
+  CREATE TABLE cakes (
+    id              INTEGER PRIMARY KEY,
+    name            TEXT NOT NULL,
+    type            TEXT NOT NULL CHECK (type IN ('REGULAR','SIGNATURE')),
+    description     TEXT NOT NULL DEFAULT '',
+    included        TEXT NOT NULL DEFAULT '',        -- "What's included"
+    eggless         INTEGER NOT NULL DEFAULT 0 CHECK (eggless IN (0,1)),
+    photo           TEXT,                             -- path under /media
+    photo_is_stock  INTEGER NOT NULL DEFAULT 1 CHECK (photo_is_stock IN (0,1)),
+    active          INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+    sort_order      INTEGER NOT NULL DEFAULT 0,
+    created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    updated_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+
+  CREATE TABLE cake_prices (
+    cake_id    INTEGER NOT NULL REFERENCES cakes(id) ON DELETE CASCADE,
+    weight_kg  REAL    NOT NULL CHECK (weight_kg > 0),
+    price      INTEGER NOT NULL CHECK (price >= 0),
+    PRIMARY KEY (cake_id, weight_kg)
+  );
+
+  -- Signature 1/2 kg pieces in the shop today (set by admin each day)
+  CREATE TABLE daily_stock (
+    cake_id  INTEGER NOT NULL REFERENCES cakes(id) ON DELETE CASCADE,
+    day      TEXT    NOT NULL,                        -- YYYY-MM-DD (IST)
+    qty      INTEGER NOT NULL CHECK (qty >= 0),
+    PRIMARY KEY (cake_id, day)
+  );
+
+  CREATE TABLE serial_counters (
+    day   TEXT PRIMARY KEY,                           -- YYMMDD (IST)
+    last  INTEGER NOT NULL
+  );
+
+  CREATE TABLE orders (
+    id                  INTEGER PRIMARY KEY,
+    serial              TEXT NOT NULL UNIQUE,         -- RCS-YYMMDD-###
+    receipt_token       TEXT NOT NULL UNIQUE,         -- for /receipt/<serial>?k=<token>
+    status              TEXT NOT NULL DEFAULT 'PENDING'
+                        CHECK (status IN ('PENDING','CONFIRMED','READY','DELIVERED','CANCELLED','REBOOKED')),
+    booked_at           TEXT NOT NULL,
+    occasion            TEXT NOT NULL CHECK (occasion IN ('BIRTHDAY','WEDDING','OTHER')),
+    occasion_other      TEXT,
+    cake_type           TEXT NOT NULL CHECK (cake_type IN ('REGULAR','SIGNATURE','CUSTOM')),
+    cake_id             INTEGER REFERENCES cakes(id) ON DELETE SET NULL,
+    cake_name           TEXT NOT NULL,                -- snapshot at booking time
+    weight_kg           REAL NOT NULL CHECK (weight_kg > 0),
+    from_shop_stock     INTEGER NOT NULL DEFAULT 0 CHECK (from_shop_stock IN (0,1)),
+    custom_details      TEXT,                          -- JSON: flavours, design, theme, tiers, eggless, photos, notes
+    customer_name       TEXT NOT NULL,
+    mobile              TEXT NOT NULL,                 -- 10 digits
+    delivery_date       TEXT NOT NULL,
+    delivery_time       TEXT NOT NULL,
+    fulfilment          TEXT NOT NULL CHECK (fulfilment IN ('PICKUP','DELIVERY')),
+    address             TEXT,
+    landmark            TEXT,
+    distance_band       TEXT CHECK (distance_band IN ('NEAR','FAR')),
+    message_on_cake     TEXT,
+    remarks             TEXT,
+    cake_price          INTEGER NOT NULL CHECK (cake_price >= 0),
+    delivery_charge     INTEGER NOT NULL DEFAULT 0 CHECK (delivery_charge >= 0),
+    est_total           INTEGER NOT NULL CHECK (est_total >= 0),
+    final_total         INTEGER CHECK (final_total >= 0),     -- set when admin confirms
+    advance_amount      INTEGER CHECK (advance_amount >= 0),
+    advance_paid        INTEGER NOT NULL DEFAULT 0 CHECK (advance_paid IN (0,1)),
+    payment_screenshot  TEXT,
+    admin_notes         TEXT,
+    confirmed_at        TEXT,
+    created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+  CREATE INDEX idx_orders_delivery_date ON orders(delivery_date);
+  CREATE INDEX idx_orders_status        ON orders(status);
+  CREATE INDEX idx_orders_mobile        ON orders(mobile);
+  CREATE INDEX idx_orders_booked_at     ON orders(booked_at);
+
+  CREATE TABLE order_history (
+    id        INTEGER PRIMARY KEY,
+    order_id  INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    actor     TEXT NOT NULL CHECK (actor IN ('CUSTOMER','ADMIN','SYSTEM')),
+    action    TEXT NOT NULL,                          -- CREATED, CONFIRMED, STATUS, EDIT, ...
+    changes   TEXT                                    -- JSON { field: [old, new] }
+  );
+  CREATE INDEX idx_history_order ON order_history(order_id);
+
+  -- Customer requests from "Track order"; admin approves or rejects
+  CREATE TABLE change_requests (
+    id           INTEGER PRIMARY KEY,
+    order_id     INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    kind         TEXT NOT NULL CHECK (kind IN ('CANCEL','CHANGE','REBOOK')),
+    details      TEXT,                                -- JSON
+    status       TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','APPROVED','REJECTED')),
+    created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    resolved_at  TEXT
+  );
+  CREATE INDEX idx_change_requests_status ON change_requests(status);
+  `,
+];
+
+export function migrate(db) {
+  const current = db.pragma('user_version', { simple: true });
+  for (let v = current; v < migrations.length; v++) {
+    db.transaction(() => {
+      db.exec(migrations[v]);
+      db.pragma(`user_version = ${v + 1}`);
+    })();
+  }
+  return migrations.length;
+}
