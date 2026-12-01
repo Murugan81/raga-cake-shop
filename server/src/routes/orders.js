@@ -5,7 +5,7 @@ import { getSettings } from '../settings.js';
 import { orderUpload } from '../uploads.js';
 import { OrderError, createOrder } from '../orders/create.js';
 
-export function ordersRouter(db) {
+export function ordersRouter(db, { onChange = () => {} } = {}) {
   const router = Router();
 
   // Bookings are per person; this stops floods without bothering real customers.
@@ -41,6 +41,7 @@ export function ordersRouter(db) {
   }, (req, res, next) => {
     try {
       const order = createOrder(db, req.body, req.files ?? []);
+      onChange(); // e.g. Excel sync — runs in the background, never delays the customer
       res.status(201).json(order);
     } catch (err) {
       if (err instanceof OrderError) return res.status(400).json({ error: err.message, fields: err.fields, ...err.extra });
