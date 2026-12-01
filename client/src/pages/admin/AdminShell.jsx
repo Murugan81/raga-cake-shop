@@ -45,7 +45,7 @@ export default function AdminShell() {
 
   const tab = ({ isActive }) => `rounded-full px-4 py-2 text-sm font-semibold ${isActive ? 'bg-brand text-white' : 'bg-white ring-1 ring-ink/15'}`;
   return (
-    <div className="mx-auto min-h-dvh max-w-5xl bg-surface">
+    <div className="icecream-bg mx-auto min-h-dvh max-w-5xl">
       <NavBar homePath="/admin" title={`${shop?.short_name ?? ''} · Admin`} />
       {!me || loading || (error && !shop) ? (
         <p className="p-8 text-center text-ink/60">{error && !shop ? 'Could not load the shop.' : 'Loading…'}</p>

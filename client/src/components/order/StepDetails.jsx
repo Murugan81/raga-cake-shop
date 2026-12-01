@@ -30,11 +30,11 @@ export function StepDetails({ draft, update, errors, shop, menu, money }) {
       <fieldset className="space-y-2">
         <legend className="mb-1 font-semibold">Pickup or home delivery?</legend>
         <div className="grid grid-cols-2 gap-3">
-          <Choice selected={draft.fulfilment === 'PICKUP'} onClick={() => update({ fulfilment: 'PICKUP' })}>
-            <span className="block font-semibold">Pickup</span><span className="text-sm text-ink/70">Free</span>
+          <Choice tone={0} selected={draft.fulfilment === 'PICKUP'} onClick={() => update({ fulfilment: 'PICKUP' })}>
+            <span className="block font-extrabold">Pickup</span><span className="text-sm text-ink/70">Free</span>
           </Choice>
-          <Choice selected={draft.fulfilment === 'DELIVERY'} onClick={() => update({ fulfilment: 'DELIVERY' })}>
-            <span className="block font-semibold">Home delivery</span><span className="text-sm text-ink/70">From {money(Math.min(dl.near_at_or_above, dl.near_below))}</span>
+          <Choice tone={1} selected={draft.fulfilment === 'DELIVERY'} onClick={() => update({ fulfilment: 'DELIVERY' })}>
+            <span className="block font-extrabold">Home delivery</span><span className="text-sm text-ink/70">From {money(Math.min(dl.near_at_or_above, dl.near_below))}</span>
           </Choice>
         </div>
       </fieldset>
@@ -46,11 +46,11 @@ export function StepDetails({ draft, update, errors, shop, menu, money }) {
           <fieldset>
             <legend className="mb-1 font-semibold">Distance from the shop</legend>
             <div className="grid grid-cols-2 gap-3">
-              <Choice selected={draft.distance_band === 'NEAR'} onClick={() => update({ distance_band: 'NEAR' })}>
-                <span className="block font-semibold">Up to {dl.near_km} km</span><span className="text-sm">{money(nearCharge)}</span>
+              <Choice tone={2} selected={draft.distance_band === 'NEAR'} onClick={() => update({ distance_band: 'NEAR' })}>
+                <span className="block font-extrabold">Up to {dl.near_km} km</span><span className="text-sm">{money(nearCharge)}</span>
               </Choice>
-              <Choice selected={draft.distance_band === 'FAR'} onClick={() => update({ distance_band: 'FAR' })}>
-                <span className="block font-semibold">Above {dl.near_km} km</span><span className="text-sm">{money(dl.far)}</span>
+              <Choice tone={3} selected={draft.distance_band === 'FAR'} onClick={() => update({ distance_band: 'FAR' })}>
+                <span className="block font-extrabold">Above {dl.near_km} km</span><span className="text-sm">{money(dl.far)}</span>
               </Choice>
             </div>
             <p className="mt-1 text-xs text-ink/60">Up to {dl.near_km} km: {money(dl.near_at_or_above)} for orders of {money(dl.near_threshold)} or more, otherwise {money(dl.near_below)}. The shop may correct the distance when confirming.</p>

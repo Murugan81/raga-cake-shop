@@ -72,7 +72,7 @@ export default function Menu() {
           </section>
         ) : (
           <div ref={grid} className="grid grid-cols-2 gap-3">
-            {cakes.map((c) => <CakeCard key={c.id} cake={c} timing={menu.timing} money={money} onTap={tap} />)}
+            {cakes.map((c, i) => <CakeCard key={c.id} tone={i} cake={c} timing={menu.timing} money={money} onTap={tap} />)}
             {!cakes.length && <p className="col-span-2 text-center text-ink/60">No cakes in this section right now.</p>}
           </div>
         )}

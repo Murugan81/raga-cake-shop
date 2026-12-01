@@ -21,7 +21,7 @@ import {
 } from '../admin/media-admin.js';
 import {
   STATUSES, approveChangeRequest, cancelOrder, confirmOrder, editOrder, getAdminOrder, listChangeRequests,
-  rebookOrder, rejectChangeRequest, setStatus,
+  markReceipt, rebookOrder, receiptState, rejectChangeRequest, setStatus,
 } from '../orders/admin-actions.js';
 
 export { STATUSES };
@@ -138,7 +138,8 @@ export function adminRouter(db, { auth, excel }) {
     const rows = db
       .prepare(
         `SELECT serial, status, booked_at, occasion, occasion_other, cake_type, cake_name, weight_kg, customer_name, mobile,
-                delivery_date, delivery_time, fulfilment, distance_band, est_total, final_total, advance_amount, advance_paid
+                delivery_date, delivery_time, fulfilment, distance_band, est_total, final_total, advance_amount, advance_paid,
+                receipt_sent_at, receipt_viewed_at, receipt_received_at
          FROM orders ${sql(statusWhere)} ORDER BY ${order} LIMIT @limit OFFSET @offset`
       )
       .all({ ...params, limit: perPage, offset: (page - 1) * perPage });
@@ -146,7 +147,10 @@ export function adminRouter(db, { auth, excel }) {
     for (const r of db.prepare(`SELECT status, COUNT(*) AS n FROM orders ${sql(where)} GROUP BY status`).all(statusParams)) counts[r.status] = r.n;
 
     res.json({
-      orders: rows.map((r) => ({ ...r, advance_paid: !!r.advance_paid })),
+      orders: rows.map((r) => {
+        const { receipt_sent_at: _s, receipt_viewed_at: _v, receipt_received_at: _r, ...rest } = r;
+        return { ...rest, advance_paid: !!r.advance_paid, receipt_state: receiptState(r) };
+      }),
       total, page, per_page: perPage, counts,
     });
   });
@@ -185,6 +189,7 @@ export function adminRouter(db, { auth, excel }) {
   router.post('/orders/:serial/confirm', act((req) => confirmOrder(db, req.params.serial, body(req))));
   router.post('/orders/:serial/status', act((req) => setStatus(db, req.params.serial, String(body(req).status ?? '').toUpperCase())));
   router.post('/orders/:serial/cancel', act((req) => cancelOrder(db, req.params.serial, body(req))));
+  router.post('/orders/:serial/receipt', act((req) => markReceipt(db, req.params.serial, String(body(req).mark ?? '').toUpperCase())));
   router.post('/orders/:serial/rebook', act((req) => rebookOrder(db, req.params.serial, body(req).changes ?? {}), 201));
 
   // ---- customer change requests ----

@@ -47,9 +47,17 @@ function byReceiptToken(db, serial, token) {
   return o;
 }
 
-/** Receipt page data. Only with the right token. */
-export function getReceipt(db, serial, token, now = new Date()) {
+/**
+ * Receipt page data. Only with the right token. Notes when the customer opened it
+ * (`track`: false for the shop's own preview), so the shop can see the receipt arrived.
+ */
+export function getReceipt(db, serial, token, now = new Date(), { track = true } = {}) {
   const o = byReceiptToken(db, serial, token);
+  if (track) {
+    // only writes when it adds information: first view, or first view after a re-send
+    db.prepare(`UPDATE orders SET receipt_viewed_at = ? WHERE id = ?
+                AND (receipt_viewed_at IS NULL OR receipt_viewed_at < COALESCE(receipt_sent_at, ''))`).run(now.toISOString(), o.id);
+  }
   const s = getSettings(db);
   const L = orderLabels(o, s);
   const custom = parseJson(o.custom_details);

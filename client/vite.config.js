@@ -20,7 +20,7 @@ function shopConfig() {
           {
             // Values are validated (hex colours, safe font list) by shop-config.js
             tag: 'style',
-            children: `:root{--shop-brand:${t.brand};--shop-brand-dark:${t.brand_dark};--shop-background:${t.background};--shop-ink:${t.ink};--shop-whatsapp:${t.whatsapp};--shop-font-sans:${t.font_sans}}`,
+            children: `:root{--shop-brand:${t.brand};--shop-brand-dark:${t.brand_dark};--shop-background:${t.background};--shop-ink:${t.ink};--shop-whatsapp:${t.whatsapp};--shop-font-sans:${t.font_sans}${Object.entries(t.pastels ?? {}).map(([k, v]) => `;--shop-${k}:${v}`).join('')}}`,
             injectTo: 'head-prepend',
           },
         ],

@@ -38,7 +38,7 @@ export function NavBar({ homePath = '/', title }) {
   const btn = 'grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-brand/10 active:bg-brand/20 disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-brand';
 
   return (
-    <header className="sticky top-0 z-30 print:hidden border-b border-ink/10 bg-surface/95 backdrop-blur">
+    <header className="sticky top-0 z-30 print:hidden border-b border-ink/10 bg-strawberry/95 backdrop-blur">
       <nav aria-label="Page navigation" className="flex items-center gap-0.5 px-1 py-1">
         <button type="button" className={btn} aria-label="Back" onClick={() => navigate(-1)} disabled={idx <= 0}>
           <Icon name="back" />

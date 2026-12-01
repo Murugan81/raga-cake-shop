@@ -136,6 +136,12 @@ export const migrations = [
   );
   CREATE INDEX idx_media_slot ON media_files(slot);
   `,
+
+  /* 4: did the customer get the receipt? (see receiptState in orders/admin-actions.js) */ `
+  ALTER TABLE orders ADD COLUMN receipt_sent_at     TEXT;  -- shop tapped "Send receipt on WhatsApp" (latest)
+  ALTER TABLE orders ADD COLUMN receipt_viewed_at   TEXT;  -- customer opened the receipt link
+  ALTER TABLE orders ADD COLUMN receipt_received_at TEXT;  -- shop marked "customer received it"
+  `,
 ];
 
 export function migrate(db) {

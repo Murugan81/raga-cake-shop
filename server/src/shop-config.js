@@ -10,6 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const CONFIG_DIR = path.resolve(process.env.SHOP_CONFIG_DIR || path.join(__dirname, '../../config'));
 
 export const CUSTOM_TYPE = 'CUSTOM'; // reserved cake-type code for the custom-cake form
+export const PASTEL_KEYS = ['vanilla', 'pista', 'strawberry', 'blueberry', 'mango'];
 export const DAY_CODES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 function readJson(dir, file) {
@@ -54,6 +55,9 @@ export function validateShopConfig(c) {
 
   const th = c.theme ?? {};
   for (const k of ['brand', 'brand_dark', 'background', 'ink', 'whatsapp']) req(isHex(th[k]), `theme.${k}: hex colour like #b0305a`);
+  // Optional ice-cream pastel colours used for cards, options and backgrounds
+  req(th.pastels === undefined || (isObj(th.pastels) && Object.entries(th.pastels).every(([k, v]) => PASTEL_KEYS.includes(k) && isHex(v))),
+    `theme.pastels: optional, any of ${PASTEL_KEYS.join(', ')} as hex colours`);
   req(isStr(th.font_sans) && !/[<>{};]/.test(th.font_sans), 'theme.font_sans: CSS font list without < > { } ;');
 
   const b = c.booking ?? {};

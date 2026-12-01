@@ -28,7 +28,7 @@ export function customerRouter(db) {
   };
   const body = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {});
 
-  router.get('/receipt/:serial', receiptLimit, send((req) => getReceipt(db, req.params.serial, req.query.k)));
+  router.get('/receipt/:serial', receiptLimit, send((req) => getReceipt(db, req.params.serial, req.query.k, new Date(), { track: req.query.preview !== '1' })));
   // Payment screenshot (one image), authorised by the receipt link token
   const uploadLimit = limit(10, 'Too many uploads. Please wait a few minutes or send the screenshot on WhatsApp.');
   router.post('/receipt/:serial/payment', uploadLimit, (req, res, next) => {

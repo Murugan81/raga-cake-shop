@@ -50,6 +50,7 @@ export const adminApi = {
   confirm: (serial, body) => call('POST', `/api/admin/orders/${enc(serial)}/confirm`, body),
   status: (serial, status) => call('POST', `/api/admin/orders/${enc(serial)}/status`, { status }),
   cancel: (serial, body) => call('POST', `/api/admin/orders/${enc(serial)}/cancel`, body),
+  receiptMark: (serial, mark) => call('POST', `/api/admin/orders/${enc(serial)}/receipt`, { mark }),
   rebook: (serial, changes) => call('POST', `/api/admin/orders/${enc(serial)}/rebook`, { changes }),
   menu: () => call('GET', '/api/admin/menu'),
   createCake: (body) => call('POST', '/api/admin/cakes', body),

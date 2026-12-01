@@ -144,6 +144,13 @@ describe('receipt page', () => {
     expect(await screen.findByText(/Receipt not found. Please open the link we sent you/)).toBeTruthy();
   });
 
+  test("the shop's preview link is passed on (not counted as opened)", async () => {
+    const calls = server({ '/api/receipt/TCS-261201-001': () => [RECEIPT, 200] });
+    open('/receipt/TCS-261201-001?k=secret&preview=1');
+    expect(await screen.findByText('Welcome & Thank you')).toBeTruthy();
+    expect(calls.find((c) => c.path === '/api/receipt/TCS-261201-001').query).toEqual({ k: 'secret', preview: '1' });
+  });
+
   test('all receipt details, Print, UPI QR with the advance, payment screenshot upload', async () => {
     const calls = server({
       '/api/receipt/TCS-261201-001': () => [RECEIPT, 200],

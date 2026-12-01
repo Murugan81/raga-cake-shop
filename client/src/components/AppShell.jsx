@@ -17,7 +17,7 @@ export function AppShell() {
   }, [pathname]);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col bg-surface shadow-sm sm:my-0 sm:border-x sm:border-ink/10">
+    <div className="icecream-bg mx-auto flex min-h-dvh max-w-[480px] flex-col shadow-sm sm:my-0 sm:border-x sm:border-ink/10">
       <NavBar />
       <main id="main" className="flex-1">
         {error && !shop ? (
@@ -33,7 +33,7 @@ export function AppShell() {
         <Footer />
       </main>
       <MusicToggle />
-      <ChatButtons />
+      {pathname !== '/' && <ChatButtons />}{/* the welcome screen has its own at the bottom */}
       <BottomTabs />
     </div>
   );

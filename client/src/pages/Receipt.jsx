@@ -14,16 +14,17 @@ export default function Receipt() {
   const { serial } = useParams();
   const [params] = useSearchParams();
   const token = params.get('k') ?? '';
+  const preview = params.get('preview') === '1';
   const { shop, money } = useShopData();
   const [state, setState] = useState({ loading: true, r: null, error: null });
   const card = useRef(null);
   const [saveError, setSaveError] = useState(null);
 
   useEffect(() => {
-    api.receipt(serial, token)
+    api.receipt(serial, token, preview)
       .then((r) => setState({ loading: false, r, error: null }))
       .catch((e) => setState({ loading: false, r: null, error: e.status === 404 ? 'Receipt not found. Please open the link we sent you on WhatsApp.' : e.message }));
-  }, [serial, token]);
+  }, [serial, token, preview]);
 
   if (state.loading) return <p className="p-8 text-center text-ink/60">Loading receipt…</p>;
   if (state.error) return <p role="alert" className="m-4 rounded-2xl bg-red-50 p-4 text-center font-medium text-red-800">{state.error}</p>;

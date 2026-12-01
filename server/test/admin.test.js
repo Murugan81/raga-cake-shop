@@ -214,6 +214,21 @@ describe('order details', () => {
   test('unknown order -> 404', async () => {
     assert.equal((await get('/api/admin/orders/NOPE-1')).status, 404);
   });
+
+  test('receipt marks: sent / received, shown in the order and the list', async () => {
+    const serial = orders[1].serial;
+    const mark = (m) => fetch(`${url}/api/admin/orders/${serial}/receipt`, {
+      method: 'POST', headers: { 'content-type': 'application/json', cookie, ...XHR }, body: JSON.stringify({ mark: m }),
+    });
+    assert.equal((await (await get(`/api/admin/orders/${serial}`)).json()).receipt_state, 'NOT_SENT');
+    assert.equal((await (await mark('sent')).json()).receipt_state, 'SENT');
+    assert.equal((await (await mark('RECEIVED')).json()).receipt_state, 'RECEIVED');
+    const listed = (await (await get('/api/admin/orders')).json()).orders.find((o) => o.serial === serial);
+    assert.equal(listed.receipt_state, 'RECEIVED');
+    assert.equal(listed.receipt_sent_at, undefined);
+    assert.equal((await mark('lost')).status, 400);
+    assert.equal((await fetch(`${url}/api/admin/orders/${serial}/receipt`, { method: 'POST', headers: { cookie, ...XHR } })).status, 400);
+  });
 });
 
 describe('Excel download', () => {

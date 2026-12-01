@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { adminApi } from '../../lib/adminApi.js';
 import { useAdmin } from './AdminShell.jsx';
 import { useShopData } from '../../context/ShopData.jsx';
-import { StatusBadge, statusText } from '../../components/StatusBadge.jsx';
+import { ReceiptBadge, StatusBadge, statusText } from '../../components/StatusBadge.jsx';
 import { useGridKeys } from '../../hooks/useGridKeys.js';
 import { dateLong, time12, weightLabel } from '../../lib/format.js';
 import { addDays, shopToday } from '../../lib/shopTime.js';
@@ -98,7 +98,10 @@ export default function Orders() {
                   <span className="text-sm">{o.cake_name}, {weightLabel(o.weight_kg)}<span className="block text-ink/60">{o.fulfilment === 'PICKUP' ? 'Pickup' : 'Delivery'}</span></span>
                   <span className="text-sm"><strong>{dateLong(o.delivery_date)}</strong>, {time12(o.delivery_time)}
                     <span className="block text-ink/60">{money(o.final_total ?? o.est_total)}{o.final_total == null ? ' (est.)' : ''}{o.advance_paid ? ' · advance paid' : ''}</span></span>
-                  <StatusBadge status={o.status} />
+                  <span className="flex flex-wrap items-center gap-1 sm:flex-col sm:items-end">
+                    <StatusBadge status={o.status} />
+                    {o.receipt_state && o.receipt_state !== 'NOT_SENT' && <ReceiptBadge state={o.receipt_state} small />}
+                  </span>
                 </Link>
               </li>
             ))}

@@ -15,15 +15,15 @@ export function StepType({ draft, update, errors, menu, money }) {
     <section aria-labelledby="type-title" className="space-y-4">
       <h2 id="type-title" className="text-xl font-bold">Choose a cake type</h2>
       <div ref={list} className="grid gap-3" role="group" aria-label="Cake type">
-        {menu.cake_types.map((t) => (
-          <Choice key={t.code} selected={draft.cake_type === t.code} onClick={() => pick(t.code)}>
-            <span className="block text-lg font-semibold">{t.label}</span>
-            <span className="text-sm text-ink/70">{t.weights.map(weightLabel).join(' · ')}</span>
+        {menu.cake_types.map((t, i) => (
+          <Choice key={t.code} tone={i} selected={draft.cake_type === t.code} onClick={() => pick(t.code)}>
+            <span className="block text-lg font-extrabold">{t.label}</span>
+            <span className="text-sm font-semibold text-ink/75">{t.weights.map(weightLabel).join(' · ')}</span>
           </Choice>
         ))}
-        <Choice selected={draft.cake_type === CUSTOM} onClick={() => pick(CUSTOM)}>
-          <span className="block text-lg font-semibold">{menu.custom.label}</span>
-          <span className="text-sm text-ink/70">Your own design · {money(menu.custom.price_per_kg)} per kg · from {menu.custom.min_kg} kg</span>
+        <Choice tone={menu.cake_types.length} selected={draft.cake_type === CUSTOM} onClick={() => pick(CUSTOM)}>
+          <span className="block text-lg font-extrabold">{menu.custom.label}</span>
+          <span className="text-sm font-semibold text-ink/75">Your own design · {money(menu.custom.price_per_kg)} per kg · from {menu.custom.min_kg} kg</span>
         </Choice>
       </div>
       <FieldError id="cake_type-error" error={errors.cake_type} />

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Choice, Field, FieldError, inputCls } from './ui.jsx';
+import { Choice, Field, FieldError, inputCls, toneBg } from './ui.jsx';
 import { ReadyBadge } from '../ReadyBadge.jsx';
 import { CakeImage } from '../CakeImage.jsx';
 import { useGridKeys } from '../../hooks/useGridKeys.js';
@@ -26,15 +26,15 @@ function WeightPicker({ draft, update, errors, menu, money }) {
         </div>
       </div>
       <div ref={list} className="grid gap-3" role="group" aria-label="Weight">
-        {cake.prices.map((p) => (
-          <Choice key={p.weight_kg} selected={draft.weight_kg === p.weight_kg}
+        {cake.prices.map((p, i) => (
+          <Choice key={p.weight_kg} tone={i} selected={draft.weight_kg === p.weight_kg}
             onClick={() => update(draft.weight_kg === p.weight_kg ? {} : { weight_kg: p.weight_kg, delivery_date: '', delivery_time: '' })}
             className="flex items-center justify-between gap-2">
             <span>
-              <span className="block text-lg font-semibold">{weightLabel(p.weight_kg)}</span>
+              <span className="block text-xl font-extrabold">{weightLabel(p.weight_kg)}</span>
               <ReadyBadge price={p} timing={menu.timing} />
             </span>
-            <span className="text-lg font-bold">{money(p.price)}</span>
+            <span className="text-xl font-extrabold text-brand-dark">{money(p.price)}</span>
           </Choice>
         ))}
       </div>
@@ -94,11 +94,11 @@ function CustomForm({ draft, update, errors, menu, money, photos, setPhotos }) {
       <fieldset>
         <legend className="mb-1 font-semibold">Flavours <span className="font-normal text-ink/60">(mix up to {c.max_flavours})</span></legend>
         <div className="flex flex-wrap gap-2">
-          {flavours.map((f) => {
+          {flavours.map((f, i) => {
             const on = custom.flavour_ids.includes(f.id);
             return (
               <button key={f.id} type="button" aria-pressed={on} onClick={() => toggleFlavour(f.id)}
-                className={`rounded-full px-3 py-1.5 text-sm font-medium ${on ? 'bg-brand text-white' : 'bg-white ring-1 ring-ink/20'}`}>
+                className={`rounded-full px-3 py-1.5 text-sm font-bold ${on ? 'bg-brand text-white shadow' : `${toneBg(i)} ring-1 ring-ink/20`}`}>
                 {f.name}
               </button>
             );
@@ -120,7 +120,7 @@ function CustomForm({ draft, update, errors, menu, money, photos, setPhotos }) {
         <div className="flex gap-2">
           {[1, 2, 3].map((t) => (
             <button key={t} type="button" aria-pressed={custom.tiers === t} onClick={() => setCustom({ tiers: t })}
-              className={`h-12 flex-1 rounded-xl font-semibold ${custom.tiers === t ? 'bg-brand text-white' : 'bg-white ring-1 ring-ink/20'}`}>{t}</button>
+              className={`h-12 flex-1 rounded-xl text-lg font-extrabold ${custom.tiers === t ? 'bg-brand text-white shadow' : `${toneBg(t)} ring-1 ring-ink/20`}`}>{t}</button>
           ))}
         </div>
       </fieldset>

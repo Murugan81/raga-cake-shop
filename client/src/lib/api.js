@@ -56,7 +56,8 @@ async function upload(url, field, file) {
 
 export const api = {
   createOrder,
-  receipt: (serial, k) => request('GET', `/api/receipt/${encodeURIComponent(serial)}?k=${encodeURIComponent(k)}`),
+  // preview: the shop looking at it (not counted as "customer opened")
+  receipt: (serial, k, preview = false) => request('GET', `/api/receipt/${encodeURIComponent(serial)}?k=${encodeURIComponent(k)}${preview ? '&preview=1' : ''}`),
   uploadPayment: (serial, k, file) => upload(`/api/receipt/${encodeURIComponent(serial)}/payment?k=${encodeURIComponent(k)}`, 'screenshot', file),
   // POST so the mobile number is never in a URL
   track: (serial, mobile) => request('POST', '/api/track', { serial, mobile }),

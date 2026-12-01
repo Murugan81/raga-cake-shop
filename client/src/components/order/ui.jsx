@@ -20,11 +20,18 @@ export function Field({ id, label, hint, error, children, optional }) {
 export const inputCls = (error) =>
   `w-full rounded-xl border bg-white px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-brand ${error ? 'border-red-600' : 'border-ink/20'}`;
 
-/** A big tappable option (radio-like). */
-export function Choice({ selected, onClick, children, className = '', ...rest }) {
+// Ice-cream colours, used in turn for the options (from config theme.pastels)
+export const TONES = ['bg-strawberry', 'bg-pista', 'bg-blueberry', 'bg-mango', 'bg-vanilla'];
+export const toneBg = (i = 0) => TONES[i % TONES.length];
+
+/** A big tappable option (radio-like): coloured, bold, with a tick when chosen. */
+export function Choice({ selected, onClick, children, className = '', tone = 0, ...rest }) {
   return (
     <button type="button" data-nav-item aria-pressed={selected} onClick={onClick} {...rest}
-      className={`rounded-2xl p-4 text-left ring-1 transition focus-visible:outline-3 focus-visible:outline-brand ${selected ? 'bg-brand/10 ring-2 ring-brand' : 'bg-white ring-ink/15 hover:ring-ink/30'} ${className}`}>
+      className={`relative rounded-2xl p-4 text-left font-bold shadow-sm transition focus-visible:outline-3 focus-visible:outline-brand ${toneBg(tone)} ${selected ? 'ring-4 ring-brand shadow-md' : 'ring-1 ring-ink/15 hover:ring-2 hover:ring-brand/40'} ${className}`}>
+      {selected && (
+        <span aria-hidden="true" className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-brand text-sm font-black text-white shadow">✓</span>
+      )}
       {children}
     </button>
   );

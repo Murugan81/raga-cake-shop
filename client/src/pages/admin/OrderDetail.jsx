@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { adminApi } from '../../lib/adminApi.js';
 import { useAdmin } from './AdminShell.jsx';
 import { useShopData } from '../../context/ShopData.jsx';
-import { StatusBadge } from '../../components/StatusBadge.jsx';
+import { ReceiptBadge, StatusBadge } from '../../components/StatusBadge.jsx';
 import { History } from '../../components/admin/History.jsx';
 import { RequestCard } from '../../components/admin/RequestCard.jsx';
 import { WhatsAppIcon } from '../../components/Icon.jsx';
@@ -55,6 +55,7 @@ export default function OrderDetail() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold">{o.serial}</h1>
           <StatusBadge status={o.status} />
+          <ReceiptBadge state={o.receipt_state} />
           {o.rebooked_from && <Link className="text-sm font-semibold text-brand" to={`/admin/orders/${o.rebooked_from}`}>from {o.rebooked_from}</Link>}
           {o.rebooked_to && <Link className="text-sm font-semibold text-brand" to={`/admin/orders/${o.rebooked_to}`}>→ new booking {o.rebooked_to}</Link>}
         </div>
@@ -141,12 +142,24 @@ export default function OrderDetail() {
           )}
         </section>
         <section className="space-y-2 rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-          <h2 className="font-bold">Receipt</h2>
-          <a href={o.whatsapp_receipt_url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-full bg-whatsapp py-3 font-semibold text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-bold">Receipt</h2>
+            <ReceiptBadge state={o.receipt_state} />
+          </div>
+          <a href={o.whatsapp_receipt_url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-full bg-whatsapp py-3 font-semibold text-white"
+            onClick={() => act(() => adminApi.receiptMark(o.serial, 'SENT'), 'Receipt marked as sent. It turns green when the customer opens it.').catch(() => {})}>
             <WhatsAppIcon /> Send receipt on WhatsApp
           </a>
+          {o.receipt_state === 'RECEIVED' ? (
+            <button type="button" className="w-full rounded-full py-2 text-sm font-semibold ring-1 ring-ink/20"
+              onClick={() => act(() => adminApi.receiptMark(o.serial, 'NOT_RECEIVED'), 'Mark removed.')}>Undo "customer received"</button>
+          ) : (
+            <button type="button" className="w-full rounded-full bg-green-600 py-2.5 font-bold text-white"
+              onClick={() => act(() => adminApi.receiptMark(o.serial, 'RECEIVED'), 'Marked: customer received the receipt.')}>✓ Customer received it</button>
+          )}
+          <p className="text-xs text-ink/60">Green "opened" appears by itself when the customer opens the receipt link. Tap "Customer received it" when they reply on WhatsApp.</p>
           <div className="flex gap-2">
-            <Link to={o.receipt_url} className="flex-1 rounded-full py-2 text-center text-sm font-semibold ring-1 ring-ink/20">Open receipt</Link>
+            <Link to={`${o.receipt_url}&preview=1`} className="flex-1 rounded-full py-2 text-center text-sm font-semibold ring-1 ring-ink/20">Open receipt</Link>
             <button type="button" className="flex-1 rounded-full py-2 text-sm font-semibold ring-1 ring-ink/20"
               onClick={() => navigator.clipboard?.writeText(o.receipt_link).then(() => setFlash('Receipt link copied.'))}>Copy link</button>
           </div>

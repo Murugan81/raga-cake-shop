@@ -118,6 +118,14 @@ node server/scripts/backup.js
 - **Real shop photos:** Admin → Media → **Replace photo**.
 - **Prices, rules, stock:** Admin → **Menu** and **Settings**. No redeploy is needed.
 
+## Forgot the admin password
+
+The login page has a **Forgot password?** link with these steps:
+
+1. On the VPS, in `~/projects/raga-cake-shop`, run `npm run hash-password` and type the new password.
+2. In Coolify, open the app → **Environment Variables**. Replace `ADMIN_PASSWORD_HASH` and `JWT_SECRET` with the two new lines.
+3. Click **Redeploy**. Orders and settings aren't affected.
+
 ## Restore from a backup
 
 1. In Coolify, **Stop** the app.

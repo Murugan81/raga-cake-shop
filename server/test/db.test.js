@@ -25,7 +25,7 @@ test('schema is created', () => {
   for (const t of ['settings', 'cakes', 'cake_prices', 'daily_stock', 'serial_counters', 'orders', 'order_history', 'change_requests']) {
     assert.ok(tables.includes(t), `missing table ${t}`);
   }
-  assert.equal(db.pragma('user_version', { simple: true }), 3);
+  assert.equal(db.pragma('user_version', { simple: true }), 4);
 });
 
 test('menu is seeded with 7 Regular + 5 Signature cakes and correct prices', () => {

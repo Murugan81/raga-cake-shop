@@ -53,6 +53,7 @@ function server({ loggedIn = true, order = ORDER, requests = [], extra = {} } = 
     }
     if (u.pathname.endsWith('/confirm')) return json({ ...order, status: 'CONFIRMED', final_total: body.final_total, advance_amount: body.advance_amount ?? 525, advance_paid: body.advance_paid });
     if (u.pathname.endsWith('/status')) return json({ ...order, status: body.status });
+    if (u.pathname.endsWith('/receipt')) return json({ ...order, receipt_state: { SENT: 'SENT', RECEIVED: 'RECEIVED', NOT_RECEIVED: 'OPENED' }[body.mark] });
     if (u.pathname.endsWith('/cancel')) return json({ ...order, status: 'CANCELLED', cancel_reason: body.reason ?? null });
     if (u.pathname.endsWith('/rebook')) return json({ ...order, serial: 'TCS-261201-002', rebooked_from: order.serial }, 201);
     return json({ error: 'Not found' }, 404);
@@ -93,6 +94,18 @@ describe('admin login', () => {
     await user.click(screen.getByRole('button', { name: 'Log in' }));
     await screen.findByRole('heading', { name: 'Orders' });
     expect(window.location.pathname).toBe('/admin');
+  });
+
+  test('forgot password shows how to reset it', async () => {
+    server({ loggedIn: false });
+    const user = userEvent.setup();
+    open('/admin/login');
+    const link = await screen.findByRole('button', { name: 'Forgot password?' });
+    expect(screen.queryByText('Reset the admin password')).toBeNull();
+    await user.click(link);
+    expect(link.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Reset the admin password')).toBeTruthy();
+    expect(screen.getByText('npm run hash-password')).toBeTruthy();
   });
 
   test('log out', async () => {
@@ -155,6 +168,37 @@ describe('order details', () => {
     await user.click(screen.getByRole('button', { name: 'Mark ready' }));
     expect(await screen.findByText('Marked as ready.')).toBeTruthy();
     expect(calls.find((c) => c.path.endsWith('/status')).body).toEqual({ status: 'READY' });
+  });
+
+  test('receipt: sending marks it sent; green when opened; shop marks received; preview link', async () => {
+    const calls = server({ order: { ...ORDER, status: 'CONFIRMED', receipt_state: 'NOT_SENT' } });
+    const user = userEvent.setup();
+    open('/admin/orders/TCS-261201-001');
+    const send = await screen.findByRole('link', { name: /Send receipt on WhatsApp/ });
+    expect(screen.getAllByText('Receipt not sent').length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: 'Open receipt' }).getAttribute('href')).toBe('/receipt/TCS-261201-001?k=secret&preview=1');
+    send.addEventListener('click', (e) => e.preventDefault()); // jsdom can't open WhatsApp
+    await user.click(send);
+    expect(await screen.findByText(/Receipt marked as sent/)).toBeTruthy();
+    expect(screen.getAllByText('Receipt sent').length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: '✓ Customer received it' }));
+    expect(await screen.findByText('Marked: customer received the receipt.')).toBeTruthy();
+    expect(screen.getAllByText('✓✓ Customer received').length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: 'Undo "customer received"' }));
+    expect((await screen.findAllByText('✓ Customer opened receipt')).length).toBeGreaterThan(0);
+    expect(calls.filter((c) => c.path.endsWith('/receipt')).map((c) => c.body.mark)).toEqual(['SENT', 'RECEIVED', 'NOT_RECEIVED']);
+  });
+
+  test('order list shows the receipt badge once sent', async () => {
+    server();
+    LIST.orders[0].receipt_state = 'OPENED';
+    try {
+      open('/admin');
+      const row = await screen.findByRole('link', { name: /TCS-261201-001/ });
+      expect(within(row).getByText('✓ Customer opened receipt')).toBeTruthy();
+    } finally {
+      delete LIST.orders[0].receipt_state;
+    }
   });
 
   test('edit sends only changed fields', async () => {

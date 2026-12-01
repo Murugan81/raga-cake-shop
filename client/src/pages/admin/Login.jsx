@@ -12,6 +12,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -30,7 +31,8 @@ export default function Login() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-6">
+    <div className="icecream-bg flex min-h-dvh flex-col justify-center p-6">
+      <div className="mx-auto w-full max-w-sm">
       <form onSubmit={submit} className="space-y-4 rounded-3xl bg-white p-6 shadow ring-1 ring-ink/10">
         <h1 className="text-center text-2xl font-bold text-brand">{shop?.name ?? ''}</h1>
         <p className="text-center text-ink/70">Shop admin</p>
@@ -44,7 +46,24 @@ export default function Login() {
         <button type="submit" disabled={busy} className="w-full rounded-full bg-brand py-3 font-semibold text-white disabled:opacity-60">
           {busy ? 'Logging in…' : 'Log in'}
         </button>
+        <button type="button" aria-expanded={forgot} aria-controls="forgot-help" onClick={() => setForgot((v) => !v)}
+          className="block w-full text-center text-sm font-bold text-brand underline underline-offset-2">
+          Forgot password?
+        </button>
+        {forgot && (
+          <div id="forgot-help" className="space-y-2 rounded-2xl bg-mango p-4 text-sm">
+            <p className="font-bold">Reset the admin password</p>
+            <p>For safety, the password can't be reset from this page. Ask the person who looks after the website to set a new one:</p>
+            <ol className="list-decimal space-y-1 pl-5">
+              <li>On the server, in the project folder, run <code className="rounded bg-white/70 px-1">npm run hash-password</code> and type the new password.</li>
+              <li>In Coolify → the app → Environment Variables, replace <code className="rounded bg-white/70 px-1">ADMIN_PASSWORD_HASH</code> and <code className="rounded bg-white/70 px-1">JWT_SECRET</code> with the two printed lines.</li>
+              <li>Click Redeploy, then log in with the new password. Orders and settings are not affected.</li>
+            </ol>
+            <p>Forgot the username? It's <code className="rounded bg-white/70 px-1">ADMIN_USER</code> in the same place.</p>
+          </div>
+        )}
       </form>
+      </div>
     </div>
   );
 }

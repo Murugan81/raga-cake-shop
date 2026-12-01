@@ -46,6 +46,13 @@ describe('config files', () => {
     const demoMix = clone(good);
     demoMix.payment = { upi_id: 'realshop@okaxis', demo: true }; // real-looking ID marked as demo -> refused
     assert.throws(() => validateShopConfig(demoMix), /@demo together with "demo": true/);
+    const pastel = clone(good);
+    pastel.theme.pastels = { vanilla: '#fff4d6' };
+    assert.ok(validateShopConfig(pastel));                                  // optional, any subset
+    pastel.theme.pastels = { bubblegum: '#ffd6e3' };
+    assert.throws(() => validateShopConfig(pastel), /theme\.pastels/);
+    pastel.theme.pastels = { pista: 'green' };
+    assert.throws(() => validateShopConfig(pastel), /theme\.pastels/);
     assert.throws(() => validateShopConfig(bad), (err) => {
       for (const s of ['shop.whatsapp', 'theme.brand', 'booking.serial_prefix', 'settings.open_days',
         'REGULAR.in_shop_weights', 'CUSTOM: code must be', 'payment.upi_id']) assert.ok(err.message.includes(s), `missing: ${s}\n${err.message}`);

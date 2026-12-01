@@ -15,13 +15,18 @@ const nav = () => within(screen.getByRole('navigation', { name: 'Page navigation
 const tabs = () => within(screen.getByRole('navigation', { name: 'Main' }));
 
 describe('home', () => {
-  test('welcome screen with shop name, hours, WhatsApp and Call', async () => {
+  test('welcome screen: animated name, spinning cake, hours; WhatsApp and Call at the end', async () => {
     renderApp();
-    expect(await screen.findByRole('heading', { name: 'Test Cake Studio' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Test Cake Studio' })).toBeTruthy();
+    expect(screen.getByTestId('spinning-cake')).toBeTruthy();
     expect(screen.getAllByText(/Open all days · 9:30 AM – 10:00 PM/).length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: /^WhatsApp$/ }).getAttribute('href')).toBe('https://wa.me/919000000000?text=Hello!%20');
-    expect(screen.getByRole('link', { name: /^Call$/ }).getAttribute('href')).toBe('tel:+919000000000');
-    expect(screen.getByRole('link', { name: /Any doubt\? Chat with us/ })).toBeTruthy();
+    const contact = screen.getByRole('heading', { name: 'Any doubt? Talk to us' }).parentElement;
+    expect(within(contact).getByRole('link', { name: /^WhatsApp$/ }).getAttribute('href')).toBe('https://wa.me/919000000000?text=Hello!%20');
+    expect(within(contact).getByRole('link', { name: /^Call$/ }).getAttribute('href')).toBe('tel:+919000000000');
+    // no floating chat buttons on the welcome screen; they are on the other pages
+    expect(screen.queryByRole('link', { name: /Any doubt\? Chat with us/ })).toBeNull();
+    await userEvent.click(tabs().getByRole('link', { name: 'Menu' }));
+    expect(await screen.findByRole('link', { name: /Any doubt\? Chat with us/ })).toBeTruthy();
   });
 
   test('shows an error with "Try again" when offline, and recovers', async () => {

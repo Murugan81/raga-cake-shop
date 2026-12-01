@@ -10,9 +10,9 @@ export function StepOccasion({ draft, update, errors, shop }) {
     <section aria-labelledby="occ-title" className="space-y-4">
       <h2 id="occ-title" className="text-xl font-bold">What is the occasion?</h2>
       <div ref={list} className="grid gap-3" role="group" aria-label="Occasion">
-        {shop.occasions.map((o) => (
-          <Choice key={o.code} selected={draft.occasion === o.code} onClick={() => update({ occasion: o.code })}>
-            <span className="text-lg font-semibold">{o.label}</span>
+        {shop.occasions.map((o, i) => (
+          <Choice key={o.code} tone={i} selected={draft.occasion === o.code} onClick={() => update({ occasion: o.code })}>
+            <span className="text-lg font-extrabold">{o.label}</span>
           </Choice>
         ))}
       </div>

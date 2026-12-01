@@ -27,7 +27,7 @@ data/            Runtime data — not in git (database, Excel, uploads)
 
 | File | What it holds |
 |---|---|
-| `shop.config.json` | Name, owner, address, phone/WhatsApp, domain, currency, theme colours, booking-number prefix, Excel file name, UPI details, occasions, and the starting business rules (hours, open days, ready times, sizes, rates, delivery charges, advance %, cancel window) |
+| `shop.config.json` | Name, owner, address, phone/WhatsApp, domain, currency, theme colours (plus optional ice-cream `pastels`: vanilla, pista, strawberry, blueberry, mango), booking-number prefix, Excel file name, UPI details, occasions, and the starting business rules (hours, open days, ready times, sizes, rates, delivery charges, advance %, cancel window) |
 | `menu.seed.json` | Starting menu with prices and pictures |
 | `media.json` | Bundled pictures and music, with source and licence |
 | `*.example.json` | Blank templates for a new shop |
@@ -115,6 +115,7 @@ Step-by-step Coolify checklist: [DEPLOY.md](DEPLOY.md). It covers the domain, SS
 ## Admin panel (`/admin`)
 
 - **Orders:** filters, confirm, ready/delivered, edit, cancel, rebook, and "Send receipt on WhatsApp"
+- **Receipt status:** "Receipt sent" (amber) when you tap Send, "Customer opened receipt" (green) when the customer opens the link, and "Customer received" (solid green) when you tap "Customer received it"
 - **Change requests:** customer requests from "Track order"
 - **Menu:** prices, on/off, daily stock, new cakes
 - **Media:** replace pictures, add music, credits list

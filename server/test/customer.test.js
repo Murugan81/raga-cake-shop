@@ -175,6 +175,41 @@ describe('change requests from the customer', () => {
   });
 });
 
+describe('receipt tracking (sent / opened / received)', () => {
+  const t = (m) => new Date(BOOKED.getTime() + m * 60_000);
+  test('opened only counts after the latest send; shop preview never counts', () => {
+    const o = place();
+    const state = () => A.getAdminOrder(db, o.serial).receipt_state;
+    assert.equal(state(), 'NOT_SENT');
+    C.getReceipt(db, o.serial, token(o.serial), t(1));                    // opened from the thank-you page, before sending
+    assert.equal(state(), 'NOT_SENT');
+    assert.equal(A.markReceipt(db, o.serial, 'SENT', t(2)).receipt_state, 'SENT');
+    C.getReceipt(db, o.serial, token(o.serial), t(3), { track: false });  // shop's own preview
+    assert.equal(state(), 'SENT');
+    C.getReceipt(db, o.serial, token(o.serial), t(4));
+    assert.equal(state(), 'OPENED');
+    assert.equal(row(o.serial).receipt_viewed_at, t(4).toISOString());
+    C.getReceipt(db, o.serial, token(o.serial), t(5));                    // later views don't write again
+    assert.equal(row(o.serial).receipt_viewed_at, t(4).toISOString());
+    assert.equal(A.markReceipt(db, o.serial, 'RECEIVED', t(6)).receipt_state, 'RECEIVED');
+    assert.equal(A.markReceipt(db, o.serial, 'SENT', t(7)).receipt_state, 'SENT'); // re-sent: starts again
+    C.getReceipt(db, o.serial, token(o.serial), t(8));
+    assert.equal(state(), 'OPENED');
+    assert.equal(A.markReceipt(db, o.serial, 'RECEIVED', t(9)).receipt_state, 'RECEIVED');
+    assert.equal(A.markReceipt(db, o.serial, 'NOT_RECEIVED', t(10)).receipt_state, 'OPENED');
+    const actions = db.prepare('SELECT action FROM order_history WHERE order_id = ? ORDER BY id').all(row(o.serial).id).map((h) => h.action);
+    assert.deepEqual(actions.filter((a) => a.startsWith('RECEIPT_')),
+      ['RECEIPT_SENT', 'RECEIPT_RECEIVED', 'RECEIPT_SENT', 'RECEIPT_RECEIVED', 'RECEIPT_NOT_RECEIVED']);
+    rejects(() => A.markReceipt(db, o.serial, 'LOST'), 400);
+    rejects(() => A.markReceipt(db, 'NOPE-1', 'SENT'), 404);
+  });
+
+  test('marked received without a send (receipt given another way) is still received', () => {
+    const o = place();
+    assert.equal(A.markReceipt(db, o.serial, 'RECEIVED', t(1)).receipt_state, 'RECEIVED');
+  });
+});
+
 describe('HTTP', () => {
   let server, url;
   before(async () => {
@@ -194,6 +229,15 @@ describe('HTTP', () => {
     assert.equal((await fetch(`${url}/api/receipt/${o.serial}?k=nope`)).status, 404);
     assert.equal((await fetch(`${url}/api/receipt/${o.serial}`)).status, 404);
     assert.equal((await fetch(`${url}/api/receipt/${o.serial}?k=a&k=b`)).status, 404);
+  });
+
+  test('receipt API: preview=1 (shop) does not count as opened', async () => {
+    const o = place({ delivery_date: '2026-12-20' }, new Date());
+    A.markReceipt(db, o.serial, 'SENT', new Date(Date.now() - 1000));
+    assert.equal((await fetch(`${url}/api/receipt/${o.serial}?k=${token(o.serial)}&preview=1`)).status, 200);
+    assert.equal(row(o.serial).receipt_viewed_at, null);
+    assert.equal((await fetch(`${url}/api/receipt/${o.serial}?k=${token(o.serial)}`)).status, 200);
+    assert.ok(row(o.serial).receipt_viewed_at);
   });
 
   test('booking response carries the WhatsApp button link', async () => {

@@ -36,6 +36,19 @@ function load(db, serial) {
   return o;
 }
 
+/**
+ * Where the receipt is, judged against the latest send (a re-sent receipt starts again):
+ * NOT_SENT -> SENT (shop tapped "Send receipt") -> OPENED (customer opened the link)
+ * -> RECEIVED (shop marked it, e.g. after the customer replied).
+ */
+export function receiptState(o) {
+  const sent = o.receipt_sent_at ?? '';
+  if (o.receipt_received_at && o.receipt_received_at >= sent) return 'RECEIVED';
+  if (!o.receipt_sent_at) return 'NOT_SENT';
+  if (o.receipt_viewed_at && o.receipt_viewed_at >= sent) return 'OPENED';
+  return 'SENT';
+}
+
 /** Full order for the admin panel (token only inside the receipt link). */
 export function adminOrder(db, o) {
   const custom = parseJson(o.custom_details);
@@ -44,6 +57,7 @@ export function adminOrder(db, o) {
     ...rest,
     from_shop_stock: !!o.from_shop_stock,
     advance_paid: !!o.advance_paid,
+    receipt_state: receiptState(o),
     balance: o.final_total == null ? null : o.final_total - (o.advance_paid ? o.advance_amount ?? 0 : 0),
     receipt_url: `/receipt/${o.serial}?k=${token}`,
     receipt_link: receiptLink(o),                        // full https link
@@ -69,6 +83,21 @@ export function adminOrder(db, o) {
 
 export function getAdminOrder(db, serial) {
   return adminOrder(db, load(db, serial));
+}
+
+const RECEIPT_MARKS = { SENT: 'receipt_sent_at', RECEIVED: 'receipt_received_at', NOT_RECEIVED: 'receipt_received_at' };
+
+/** Receipt tracking: SENT (WhatsApp button tapped), RECEIVED / NOT_RECEIVED (shop marks it). Logged in the history. */
+export function markReceipt(db, serial, mark, now = new Date()) {
+  const col = RECEIPT_MARKS[mark];
+  if (!col) throw new OrderError('Unknown receipt mark', { mark: 'Must be SENT, RECEIVED or NOT_RECEIVED' });
+  const o = load(db, serial);
+  const value = mark === 'NOT_RECEIVED' ? null : now.toISOString();
+  db.transaction(() => {
+    db.prepare(`UPDATE orders SET ${col} = ? WHERE id = ?`).run(value, o.id);
+    addHistory(db, o.id, now, 'ADMIN', `RECEIPT_${mark}`, { [col]: [o[col] ?? null, value] });
+  })();
+  return getAdminOrder(db, serial);
 }
 
 const diffOf = (before, after) => {

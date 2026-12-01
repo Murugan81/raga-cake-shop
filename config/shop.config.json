@@ -25,11 +25,18 @@
     "utc_offset_minutes": 330
   },
   "theme": {
-    "brand": "#b0305a",
-    "brand_dark": "#8a1f43",
-    "background": "#fff8f1",
-    "ink": "#2b1a14",
+    "brand": "#c2185b",
+    "brand_dark": "#880e4f",
+    "background": "#fffaf0",
+    "ink": "#3b2418",
     "whatsapp": "#25d366",
+    "pastels": {
+      "vanilla": "#fff4d6",
+      "pista": "#d4efc4",
+      "strawberry": "#ffd6e3",
+      "blueberry": "#dcdcff",
+      "mango": "#ffe2a8"
+    },
     "font_sans": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
   },
   "booking": {

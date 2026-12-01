@@ -1,7 +1,8 @@
 /*
  * Theme tokens — the single place the UI gets colours and fonts from.
  * Values are injected from config/shop.config.json "theme" (see vite.config.js).
- * Phase 2: extend with the Claude Design tokens here, keeping values in config.
+ * The pastel ("ice-cream") colours are optional in the config; without them they
+ * fall back to the background colour, so a shop without pastels gets a plain look.
  */
 @theme {
   --color-brand: var(--shop-brand);
@@ -9,5 +10,10 @@
   --color-surface: var(--shop-background);
   --color-ink: var(--shop-ink);
   --color-whatsapp: var(--shop-whatsapp);
+  --color-vanilla: var(--shop-vanilla, var(--shop-background));
+  --color-pista: var(--shop-pista, var(--shop-background));
+  --color-strawberry: var(--shop-strawberry, var(--shop-background));
+  --color-blueberry: var(--shop-blueberry, var(--shop-background));
+  --color-mango: var(--shop-mango, var(--shop-background));
   --font-sans: var(--shop-font-sans);
 }

@@ -3,6 +3,7 @@ import { shopDateTime } from '../../lib/shopTime.js';
 const ACTION = {
   CREATED: 'Booked', CONFIRMED: 'Confirmed', STATUS: 'Status changed', EDIT: 'Edited', CANCELLED: 'Cancelled', REBOOKED: 'Rebooked',
   REQUEST: 'Customer request', CHANGE_REQUEST: 'Change request applied', REQUEST_REJECTED: 'Request rejected', PAYMENT_SCREENSHOT: 'Payment screenshot sent',
+  RECEIPT_SENT: 'Receipt sent on WhatsApp', RECEIPT_RECEIVED: 'Marked: customer received receipt', RECEIPT_NOT_RECEIVED: 'Receipt mark removed',
 };
 const LABEL = {
   cake_name: 'Cake', weight_kg: 'Weight', delivery_date: 'Date', delivery_time: 'Time', customer_name: 'Name', mobile: 'Mobile',
