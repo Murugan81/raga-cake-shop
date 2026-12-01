@@ -52,10 +52,14 @@ export default function Menu() {
       <div role="tabpanel" aria-label={typeLabel}>
         {active === CUSTOM ? (
           <section className="space-y-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10">
-            {/* Phase 2: large "grand" hero image showing mixed flavours goes here */}
-            <div className="grid aspect-video place-items-center rounded-2xl bg-gradient-to-br from-brand/20 via-brand/35 to-brand-dark/50">
-              <span className="text-lg font-bold text-white drop-shadow">{menu.custom.label}</span>
-            </div>
+            {/* "Grand" hero image showing mixed flavours (Phase 2 may replace it with a 3D/animated one) */}
+            {menu.custom.image ? (
+              <img src={menu.custom.image} alt={`${menu.custom.label}: a tall cake with mixed flavours`} className="aspect-video w-full rounded-2xl object-cover" />
+            ) : (
+              <div className="grid aspect-video place-items-center rounded-2xl bg-gradient-to-br from-brand/20 via-brand/35 to-brand-dark/50">
+                <span className="text-lg font-bold text-white drop-shadow">{menu.custom.label}</span>
+              </div>
+            )}
             <p>Design your own cake: mix any flavours from our menu, choose the theme, colours and tiers, and share reference photos.</p>
             <ul className="list-inside list-disc text-sm text-ink/80">
               <li><strong>{money(menu.custom.price_per_kg)} per kg</strong>, minimum {menu.custom.min_kg} kg ({menu.custom.step_kg} kg steps)</li>

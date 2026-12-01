@@ -1,5 +1,97 @@
 {
   "_readme": "Images and music in client/public/media. Every file needs its source URL and licence (also listed in MEDIA_CREDITS.md). Filled in the media step; the owner can replace files from the admin Media tab.",
-  "images": [],
+  "images": [
+    {
+      "file": "cakes/black-forest.svg",
+      "title": "Black Forest",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/white-forest.svg",
+      "title": "White Forest",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/butterscotch.svg",
+      "title": "Butterscotch",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/pineapple.svg",
+      "title": "Pineapple",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/chocolate-truffle.svg",
+      "title": "Chocolate Truffle",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/strawberry.svg",
+      "title": "Strawberry",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/vanilla.svg",
+      "title": "Vanilla",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/red-velvet.svg",
+      "title": "Red Velvet",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/cashew-nut.svg",
+      "title": "Cashew Nut",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/badam-almond.svg",
+      "title": "Badam (Almond)",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/wine-cake.svg",
+      "title": "Wine Cake",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/fruit-nut.svg",
+      "title": "Fruit & Nut",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/custom-hero.svg",
+      "title": "Customize Cake (hero)",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    }
+  ],
   "music": []
 }

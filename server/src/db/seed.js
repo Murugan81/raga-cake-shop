@@ -9,8 +9,8 @@ export function seedMenu(db) {
 
   const { cakes } = loadMenuSeed(shop);
   const insertCake = db.prepare(
-    `INSERT INTO cakes (name, type, description, included, eggless, sort_order)
-     VALUES (@name, @type, @description, @included, @eggless, @sort_order)`
+    `INSERT INTO cakes (name, type, description, included, eggless, photo, sort_order)
+     VALUES (@name, @type, @description, @included, @eggless, @photo, @sort_order)`
   );
   const insertPrice = db.prepare('INSERT INTO cake_prices (cake_id, weight_kg, price) VALUES (?, ?, ?)');
 
@@ -22,6 +22,7 @@ export function seedMenu(db) {
         description: cake.description ?? '',
         included: cake.included ?? '',
         eggless: cake.eggless ? 1 : 0,
+        photo: cake.photo ?? null,
         sort_order: i + 1,
       });
       for (const [weight, price] of Object.entries(cake.prices)) insertPrice.run(lastInsertRowid, Number(weight), price);

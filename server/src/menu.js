@@ -51,7 +51,7 @@ export function getPublicMenu(db, now = new Date()) {
     cake_types: Object.entries(s.cake_types).map(([code, t]) => ({ code, label: t.label, weights: t.weights })),
     cakes: [...byCake.values()],
     custom: {
-      label: c.label, price_per_kg: c.price_per_kg, min_kg: c.min_kg, max_kg: c.max_kg, step_kg: c.step_kg,
+      label: c.label, image: c.image || null, price_per_kg: c.price_per_kg, min_kg: c.min_kg, max_kg: c.max_kg, step_kg: c.step_kg,
       max_flavours: c.max_flavours, max_photos: c.max_photos, max_photo_mb: c.max_photo_mb,
     },
     timing: {

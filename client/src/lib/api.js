@@ -23,7 +23,25 @@ async function request(method, url, body) {
   return data;
 }
 
+/** POST /api/orders — JSON, or multipart when there are reference photos. */
+async function createOrder(order, photos = []) {
+  if (!photos.length) return request('POST', '/api/orders', order);
+  const fd = new FormData();
+  fd.set('order', JSON.stringify(order));
+  for (const f of photos) fd.append('photos', f, f.name);
+  const res = await fetch('/api/orders', { method: 'POST', body: fd });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* not JSON */
+  }
+  if (!res.ok) throw new ApiError(data?.error ?? 'Something went wrong. Please try again.', res.status, data);
+  return data;
+}
+
 export const api = {
+  createOrder,
   shop: () => request('GET', '/api/shop'),
   menu: () => request('GET', '/api/menu'),
   availability: (type, cakeId, weight) =>

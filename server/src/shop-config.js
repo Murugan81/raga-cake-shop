@@ -80,6 +80,7 @@ export function validateShopConfig(c) {
 
   const cc = s.custom_cake ?? {};
   req(isStr(cc.label), 'settings.custom_cake.label: required');
+  req(cc.image === undefined || cc.image === '' || (typeof cc.image === 'string' && /^\/media\/[\w./-]+$/.test(cc.image)), 'settings.custom_cake.image: a path like /media/cakes/hero.svg');
   for (const k of ['price_per_kg', 'min_kg', 'step_kg', 'max_kg', 'max_photo_mb']) req(isNum(cc[k]) && cc[k] > 0, `settings.custom_cake.${k}: number > 0`);
   for (const k of ['max_flavours', 'max_photos']) req(isInt(cc[k], 1), `settings.custom_cake.${k}: whole number >= 1`);
   req(!(cc.min_kg > cc.max_kg), 'settings.custom_cake: min_kg must not exceed max_kg');
@@ -104,6 +105,9 @@ export function validateMenuSeed(menu, shopConfig) {
     const want = t.weights.map(String).sort().join(',');
     if (Object.keys(prices).map((k) => String(Number(k))).sort().join(',') !== want) e.push(`${p}: prices needed for exactly ${t.weights.join(', ')} kg`);
     if (!Object.values(prices).every((v) => isInt(v))) e.push(`${p}: prices must be whole numbers`);
+    if (cake.photo !== undefined && !(typeof cake.photo === 'string' && /^\/media\/[\w./-]+$/.test(cake.photo) && !cake.photo.includes('..'))) {
+      e.push(`${p}: photo must be a path like /media/cakes/name.svg`);
+    }
   });
   if (e.length) throw new Error(`Invalid menu.seed.json:\n  - ${e.join('\n  - ')}`);
   return menu;

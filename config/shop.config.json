@@ -97,6 +97,7 @@
     "limited_stock_default": 0,
     "custom_cake": {
       "label": "Customize Cake",
+      "image": "/media/cakes/custom-hero.svg",
       "price_per_kg": 800,
       "min_kg": 1,
       "step_kg": 0.5,

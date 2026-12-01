@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 // ← → previous/next, ↑ ↓ the item above/below (by screen position), Home/End first/last.
 // Enter/Space open the item (they are <button>s). Never steals keys while typing in a field.
 const TYPING = 'input, textarea, select, [contenteditable="true"]';
+const INTERACTIVE = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 
 function itemBelowOrAbove(items, current, dir) {
   const r = current.getBoundingClientRect();
@@ -58,7 +59,8 @@ export function useGridKeys(ref, { enabled = true } = {}) {
       const active = document.activeElement;
       if (active?.closest(TYPING) || active?.closest('[role="dialog"]') || active?.closest('[role="tablist"]')) return;
       const inside = box.contains(active);
-      const onPage = !active || active === document.body;
+      // focus on the page itself or on non-interactive content (e.g. a step heading focused for screen readers)
+      const onPage = !active || active === document.body || !active.matches(INTERACTIVE);
       if (!inside && !onPage) return;
       if (moveFocus(box, e.key, inside ? active : null)) e.preventDefault();
     };

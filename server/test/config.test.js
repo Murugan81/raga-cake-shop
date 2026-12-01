@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadShopConfig, loadMenuSeed, validateShopConfig, validateMenuSeed } from '../src/shop-config.js';
+import { loadShopConfig, loadMenuSeed, loadMedia, validateShopConfig, validateMenuSeed } from '../src/shop-config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const REAL = path.join(ROOT, 'config');
@@ -18,6 +18,19 @@ describe('config files', () => {
   test('the blank example config and menu are valid templates', () => {
     const example = validateShopConfig(JSON.parse(fs.readFileSync(path.join(REAL, 'shop.config.example.json'), 'utf8')));
     validateMenuSeed(JSON.parse(fs.readFileSync(path.join(REAL, 'menu.seed.example.json'), 'utf8')), example);
+  });
+
+  test('every image named in the menu, media list and custom-cake setting exists', () => {
+    const shop = loadShopConfig(REAL);
+    const pub = path.join(ROOT, 'client/public');
+    const paths = [
+      ...loadMenuSeed(shop, REAL).cakes.map((c) => c.photo).filter(Boolean),
+      ...[...loadMedia(REAL).images, ...loadMedia(REAL).music].map((m) => `/media/${m.file}`),
+      shop.settings.custom_cake.image,
+    ].filter(Boolean);
+    const missing = paths.filter((p) => !fs.existsSync(path.join(pub, p)));
+    assert.deepEqual(missing, []);
+    assert.ok(paths.length >= 13);
   });
 
   test('mistakes are reported clearly', () => {

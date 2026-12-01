@@ -1,41 +1,149 @@
 {
-  "_readme": "Starting menu. Loaded into the database only when it has no cakes; after that the admin panel edits the menu. 'type' must be a key of settings.cake_types in shop.config.json, and 'prices' needs one price for each of that type's weights.",
+  "_readme": "Starting menu. Loaded into the database only when it has no cakes; after that the admin panel edits the menu. 'type' must be a key of settings.cake_types in shop.config.json, and 'prices' needs one price for each of that type's weights. 'photo' = an image under /media (optional).",
   "cakes": [
-    { "type": "REGULAR", "name": "Black Forest", "prices": { "0.5": 450, "1": 900, "2": 1800 },
+    {
+      "type": "REGULAR",
+      "name": "Black Forest",
+      "prices": {
+        "0.5": 450,
+        "1": 900,
+        "2": 1800
+      },
       "description": "Classic chocolate sponge with fresh cream and cherries.",
-      "included": "Chocolate sponge, whipped cream, cherries, chocolate shavings" },
-    { "type": "REGULAR", "name": "White Forest", "prices": { "0.5": 450, "1": 900, "2": 1800 },
+      "included": "Chocolate sponge, whipped cream, cherries, chocolate shavings",
+      "photo": "/media/cakes/black-forest.svg"
+    },
+    {
+      "type": "REGULAR",
+      "name": "White Forest",
+      "prices": {
+        "0.5": 450,
+        "1": 900,
+        "2": 1800
+      },
       "description": "Vanilla sponge layered with cream and white chocolate.",
-      "included": "Vanilla sponge, whipped cream, white chocolate shavings, cherries" },
-    { "type": "REGULAR", "name": "Butterscotch", "prices": { "0.5": 400, "1": 800, "2": 1600 },
+      "included": "Vanilla sponge, whipped cream, white chocolate shavings, cherries",
+      "photo": "/media/cakes/white-forest.svg"
+    },
+    {
+      "type": "REGULAR",
+      "name": "Butterscotch",
+      "prices": {
+        "0.5": 400,
+        "1": 800,
+        "2": 1600
+      },
       "description": "Soft sponge with butterscotch cream and crunchy praline.",
-      "included": "Vanilla sponge, butterscotch cream, caramel praline, caramel drizzle" },
-    { "type": "REGULAR", "name": "Pineapple", "prices": { "0.5": 400, "1": 800, "2": 1600 },
+      "included": "Vanilla sponge, butterscotch cream, caramel praline, caramel drizzle",
+      "photo": "/media/cakes/butterscotch.svg"
+    },
+    {
+      "type": "REGULAR",
+      "name": "Pineapple",
+      "prices": {
+        "0.5": 400,
+        "1": 800,
+        "2": 1600
+      },
       "description": "Light sponge with fresh cream and pineapple.",
-      "included": "Vanilla sponge, whipped cream, pineapple pieces, pineapple syrup" },
-    { "type": "REGULAR", "name": "Chocolate Truffle", "prices": { "0.5": 500, "1": 1000, "2": 2000 },
+      "included": "Vanilla sponge, whipped cream, pineapple pieces, pineapple syrup",
+      "photo": "/media/cakes/pineapple.svg"
+    },
+    {
+      "type": "REGULAR",
+      "name": "Chocolate Truffle",
+      "prices": {
+        "0.5": 500,
+        "1": 1000,
+        "2": 2000
+      },
       "description": "Rich chocolate cake covered in smooth ganache.",
-      "included": "Chocolate sponge, dark chocolate ganache, chocolate truffle layer" },
-    { "type": "REGULAR", "name": "Strawberry", "prices": { "0.5": 450, "1": 900, "2": 1800 },
+      "included": "Chocolate sponge, dark chocolate ganache, chocolate truffle layer",
+      "photo": "/media/cakes/chocolate-truffle.svg"
+    },
+    {
+      "type": "REGULAR",
+      "name": "Strawberry",
+      "prices": {
+        "0.5": 450,
+        "1": 900,
+        "2": 1800
+      },
       "description": "Pink strawberry cream on a soft vanilla sponge.",
-      "included": "Vanilla sponge, strawberry cream, strawberry glaze" },
-    { "type": "REGULAR", "name": "Vanilla", "prices": { "0.5": 400, "1": 800, "2": 1600 },
+      "included": "Vanilla sponge, strawberry cream, strawberry glaze",
+      "photo": "/media/cakes/strawberry.svg"
+    },
+    {
+      "type": "REGULAR",
+      "name": "Vanilla",
+      "prices": {
+        "0.5": 400,
+        "1": 800,
+        "2": 1600
+      },
       "description": "Simple, soft vanilla cake with fresh cream.",
-      "included": "Vanilla sponge, whipped cream, vanilla frosting" },
-    { "type": "SIGNATURE", "name": "Red Velvet", "prices": { "0.5": 650, "1": 1300, "1.5": 1950 },
+      "included": "Vanilla sponge, whipped cream, vanilla frosting",
+      "photo": "/media/cakes/vanilla.svg"
+    },
+    {
+      "type": "SIGNATURE",
+      "name": "Red Velvet",
+      "prices": {
+        "0.5": 650,
+        "1": 1300,
+        "1.5": 1950
+      },
       "description": "Velvety red sponge with cream cheese frosting.",
-      "included": "Red velvet sponge, cream cheese frosting, red velvet crumbs" },
-    { "type": "SIGNATURE", "name": "Cashew Nut", "prices": { "0.5": 700, "1": 1400, "1.5": 2100 },
+      "included": "Red velvet sponge, cream cheese frosting, red velvet crumbs",
+      "photo": "/media/cakes/red-velvet.svg"
+    },
+    {
+      "type": "SIGNATURE",
+      "name": "Cashew Nut",
+      "prices": {
+        "0.5": 700,
+        "1": 1400,
+        "1.5": 2100
+      },
       "description": "Rich cake loaded with roasted cashews.",
-      "included": "Butter sponge, cashew cream, roasted cashew topping" },
-    { "type": "SIGNATURE", "name": "Badam (Almond)", "prices": { "0.5": 700, "1": 1400, "1.5": 2100 },
+      "included": "Butter sponge, cashew cream, roasted cashew topping",
+      "photo": "/media/cakes/cashew-nut.svg"
+    },
+    {
+      "type": "SIGNATURE",
+      "name": "Badam (Almond)",
+      "prices": {
+        "0.5": 700,
+        "1": 1400,
+        "1.5": 2100
+      },
       "description": "Almond cake with almond cream and flakes.",
-      "included": "Almond sponge, almond cream, toasted almond flakes" },
-    { "type": "SIGNATURE", "name": "Wine Cake", "prices": { "0.5": 750, "1": 1500, "1.5": 2250 },
+      "included": "Almond sponge, almond cream, toasted almond flakes",
+      "photo": "/media/cakes/badam-almond.svg"
+    },
+    {
+      "type": "SIGNATURE",
+      "name": "Wine Cake",
+      "prices": {
+        "0.5": 750,
+        "1": 1500,
+        "1.5": 2250
+      },
       "description": "Traditional rich plum wine cake with soaked fruits.",
-      "included": "Wine-soaked dried fruits, nuts, spiced plum cake" },
-    { "type": "SIGNATURE", "name": "Fruit & Nut", "prices": { "0.5": 550, "1": 1100, "1.5": 1650 },
+      "included": "Wine-soaked dried fruits, nuts, spiced plum cake",
+      "photo": "/media/cakes/wine-cake.svg"
+    },
+    {
+      "type": "SIGNATURE",
+      "name": "Fruit & Nut",
+      "prices": {
+        "0.5": 550,
+        "1": 1100,
+        "1.5": 1650
+      },
       "description": "Soft cake packed with dried fruits and nuts.",
-      "included": "Butter sponge, raisins, tutti-frutti, cashews, almonds" }
+      "included": "Butter sponge, raisins, tutti-frutti, cashews, almonds",
+      "photo": "/media/cakes/fruit-nut.svg"
+    }
   ]
 }

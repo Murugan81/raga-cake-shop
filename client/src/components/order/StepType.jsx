@@ -1,0 +1,32 @@
+import { useRef } from 'react';
+import { Choice, FieldError } from './ui.jsx';
+import { useGridKeys } from '../../hooks/useGridKeys.js';
+import { CUSTOM } from '../../lib/order.js';
+import { weightLabel } from '../../lib/format.js';
+
+export function StepType({ draft, update, errors, menu, money }) {
+  const list = useRef(null);
+  useGridKeys(list);
+  const pick = (code) => {
+    if (code === draft.cake_type) return update({});
+    update({ cake_type: code, cake_id: null, weight_kg: code === CUSTOM ? menu.custom.min_kg : null, delivery_date: '', delivery_time: '' });
+  };
+  return (
+    <section aria-labelledby="type-title" className="space-y-4">
+      <h2 id="type-title" className="text-xl font-bold">Choose a cake type</h2>
+      <div ref={list} className="grid gap-3" role="group" aria-label="Cake type">
+        {menu.cake_types.map((t) => (
+          <Choice key={t.code} selected={draft.cake_type === t.code} onClick={() => pick(t.code)}>
+            <span className="block text-lg font-semibold">{t.label}</span>
+            <span className="text-sm text-ink/70">{t.weights.map(weightLabel).join(' · ')}</span>
+          </Choice>
+        ))}
+        <Choice selected={draft.cake_type === CUSTOM} onClick={() => pick(CUSTOM)}>
+          <span className="block text-lg font-semibold">{menu.custom.label}</span>
+          <span className="text-sm text-ink/70">Your own design · {money(menu.custom.price_per_kg)} per kg · from {menu.custom.min_kg} kg</span>
+        </Choice>
+      </div>
+      <FieldError id="cake_type-error" error={errors.cake_type} />
+    </section>
+  );
+}

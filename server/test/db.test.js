@@ -39,7 +39,8 @@ test('menu is seeded with 7 Regular + 5 Signature cakes and correct prices', () 
   assert.deepEqual(prices('Red Velvet'), { 0.5: 650, 1: 1300, 1.5: 1950 });
   assert.deepEqual(prices('Wine Cake'), { 0.5: 750, 1: 1500, 1.5: 2250 });
   assert.deepEqual(prices('Fruit & Nut'), { 0.5: 550, 1: 1100, 1.5: 1650 });
-  assert.deepEqual(menu.custom, { label: 'Customize Cake', price_per_kg: 800, min_kg: 1, max_kg: 10, step_kg: 0.5, max_flavours: 6, max_photos: 3, max_photo_mb: 5 });
+  assert.equal(menu.cakes.find((c) => c.name === 'Black Forest').photo, '/media/cakes/black-forest.svg');
+  assert.deepEqual(menu.custom, { label: 'Customize Cake', image: '/media/cakes/custom-hero.svg', price_per_kg: 800, min_kg: 1, max_kg: 10, step_kg: 0.5, max_flavours: 6, max_photos: 3, max_photo_mb: 5 });
   assert.deepEqual(menu.cake_types.map((t) => t.code), ['REGULAR', 'SIGNATURE']);
 });
 
