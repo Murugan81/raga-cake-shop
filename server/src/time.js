@@ -1,14 +1,17 @@
-// All shop dates/times are India time (IST = UTC+05:30, no daylight saving),
-// computed from a fixed offset so the server's own TZ never matters.
-export const SHOP_TZ = 'Asia/Kolkata';
-const IST_OFFSET_MS = 330 * 60_000;
+// All dates/times are the shop's local time, computed from the fixed UTC offset in
+// config (locale.utc_offset_minutes, e.g. 330 = India) so the server's own TZ never
+// matters. Fixed offset = for places without daylight saving. ("ist" in names = shop time.)
+import { shop } from './config.js';
+
+export const SHOP_TZ = shop.locale.timezone;
+const OFFSET_MS = shop.locale.utc_offset_minutes * 60_000;
 const DAY_MS = 86_400_000;
 
 const pad = (n) => String(n).padStart(2, '0');
 
-/** IST calendar parts of a moment: { year:'2026', month:'12', day:'01', hour:'15', minute:'04' } */
+/** Shop-time calendar parts of a moment: { year:'2026', month:'12', day:'01', hour:'15', minute:'04' } */
 export function istParts(date = new Date()) {
-  const d = new Date(date.getTime() + IST_OFFSET_MS);
+  const d = new Date(date.getTime() + OFFSET_MS);
   return {
     year: String(d.getUTCFullYear()),
     month: pad(d.getUTCMonth() + 1),
@@ -18,20 +21,20 @@ export function istParts(date = new Date()) {
   };
 }
 
-/** 'YYYY-MM-DD' in IST */
+/** 'YYYY-MM-DD' in shop time */
 export function istDate(date = new Date()) {
-  return new Date(date.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+  return new Date(date.getTime() + OFFSET_MS).toISOString().slice(0, 10);
 }
 
-/** Minutes since IST midnight, fractional (e.g. 10:00:30 -> 600.5) */
+/** Minutes since shop-time midnight, fractional (e.g. 10:00:30 -> 600.5) */
 export function istMinutes(date) {
-  return (((date.getTime() + IST_OFFSET_MS) % DAY_MS) + DAY_MS) % DAY_MS / 60_000;
+  return (((date.getTime() + OFFSET_MS) % DAY_MS) + DAY_MS) % DAY_MS / 60_000;
 }
 
-/** Moment for an IST wall-clock date + 'HH:MM' (or minutes) */
+/** Moment for a shop-time wall-clock date + 'HH:MM' (or minutes) */
 export function istMoment(dateStr, time) {
   const min = typeof time === 'number' ? time : toMinutes(time);
-  return new Date(Date.parse(`${dateStr}T00:00:00Z`) - IST_OFFSET_MS + min * 60_000);
+  return new Date(Date.parse(`${dateStr}T00:00:00Z`) - OFFSET_MS + min * 60_000);
 }
 
 export function addDays(dateStr, n) {

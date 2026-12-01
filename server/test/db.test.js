@@ -7,7 +7,7 @@ import path from 'node:path';
 let db, nextSerial, getSettings, setSetting, getPublicMenu, migrate, seedMenu, seedSettings;
 
 before(async () => {
-  process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'raga-test-'));
+  process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'shop-test-'));
   ({ db } = await import('../src/db/index.js'));
   ({ nextSerial } = await import('../src/serial.js'));
   ({ getSettings, setSetting, seedSettings } = await import('../src/settings.js'));
@@ -39,35 +39,36 @@ test('menu is seeded with 7 Regular + 5 Signature cakes and correct prices', () 
   assert.deepEqual(prices('Red Velvet'), { 0.5: 650, 1: 1300, 1.5: 1950 });
   assert.deepEqual(prices('Wine Cake'), { 0.5: 750, 1: 1500, 1.5: 2250 });
   assert.deepEqual(prices('Fruit & Nut'), { 0.5: 550, 1: 1100, 1.5: 1650 });
-  assert.deepEqual(menu.custom, { price_per_kg: 800, min_kg: 1, max_kg: 10, step_kg: 0.5 });
+  assert.deepEqual(menu.custom, { label: 'Customize Cake', price_per_kg: 800, min_kg: 1, max_kg: 10, step_kg: 0.5, max_flavours: 6, max_photos: 3, max_photo_mb: 5 });
+  assert.deepEqual(menu.cake_types.map((t) => t.code), ['REGULAR', 'SIGNATURE']);
 });
 
 test('re-running migrations and seeds changes nothing and keeps admin edits', () => {
-  setSetting(db, 'custom_price_per_kg', 900);
+  setSetting(db, 'advance_percent', 40);
   db.prepare("UPDATE cakes SET name = 'Choco Truffle' WHERE name = 'Chocolate Truffle'").run();
 
   migrate(db);
   seedSettings(db);
-  assert.equal(seedMenu(db, getSettings(db)), 0);
+  assert.equal(seedMenu(db), 0);
 
-  assert.equal(getSettings(db).custom_price_per_kg, 900);
+  assert.equal(getSettings(db).advance_percent, 40);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM cakes').get().n, 12);
   assert.ok(db.prepare("SELECT 1 FROM cakes WHERE name = 'Choco Truffle'").get());
-  setSetting(db, 'custom_price_per_kg', 800);
+  setSetting(db, 'advance_percent', 50);
 });
 
 test('unknown settings are rejected', () => {
   assert.throws(() => setSetting(db, 'not_a_setting', 1), /Unknown setting/);
 });
 
-test('serial numbers: RCS-YYMMDD-###, IST date, reset daily', () => {
+test('serial numbers: <PREFIX>-YYMMDD-###, IST date, reset daily', () => {
   // 2026-12-01 20:00 UTC = 2026-12-02 01:30 IST -> counts as 2 Dec
   const lateUtc = new Date('2026-12-01T20:00:00Z');
-  assert.equal(nextSerial(db, lateUtc), 'RCS-261202-001');
-  assert.equal(nextSerial(db, lateUtc), 'RCS-261202-002');
+  assert.equal(nextSerial(db, lateUtc), 'TCS-261202-001');
+  assert.equal(nextSerial(db, lateUtc), 'TCS-261202-002');
   // 2026-12-01 10:00 UTC = 15:30 IST on 1 Dec -> separate counter
-  assert.equal(nextSerial(db, new Date('2026-12-01T10:00:00Z')), 'RCS-261201-001');
-  assert.equal(nextSerial(db, new Date('2026-12-02T05:00:00Z')), 'RCS-261202-003');
+  assert.equal(nextSerial(db, new Date('2026-12-01T10:00:00Z')), 'TCS-261201-001');
+  assert.equal(nextSerial(db, new Date('2026-12-02T05:00:00Z')), 'TCS-261202-003');
 });
 
 test('serial counter rolls back with a failed order transaction', () => {
@@ -78,22 +79,22 @@ test('serial counter rolls back with a failed order transaction', () => {
       throw new Error('order insert failed');
     })()
   );
-  assert.equal(nextSerial(db, when), 'RCS-261205-001');
+  assert.equal(nextSerial(db, when), 'TCS-261205-001');
 });
 
 test('database constraints reject bad data', () => {
-  assert.throws(() => db.prepare("INSERT INTO cakes (name, type) VALUES ('X', 'MEGA')").run(), /CHECK/);
+  assert.throws(() => db.prepare("INSERT INTO cakes (name, type, active) VALUES ('X', 'REGULAR', 2)").run(), /CHECK/);
   assert.throws(() => db.prepare('INSERT INTO cake_prices (cake_id, weight_kg, price) VALUES (9999, 1, 100)').run(), /FOREIGN KEY/);
 });
 
-test('menu badges use Signature 1/2 kg daily stock', async () => {
+test('menu badges use limited-stock daily count (Signature 1/2 kg)', async () => {
   const { stockDay } = await import('../src/menu.js');
   const now = new Date();
   const rv = db.prepare("SELECT id FROM cakes WHERE name = 'Red Velvet'").get().id;
   const half = () => getPublicMenu(db, now).cakes.find((c) => c.id === rv).prices.find((p) => p.weight_kg === 0.5);
 
   assert.deepEqual([half().ready, half().in_shop_stock], ['LONG_PREP', 0]); // no stock set today -> default 0
-  db.prepare('INSERT INTO daily_stock (cake_id, day, qty) VALUES (?, ?, 2)').run(rv, stockDay(now, getSettings(db)));
+  db.prepare('INSERT INTO daily_stock (cake_id, weight_kg, day, qty) VALUES (?, 0.5, ?, 2)').run(rv, stockDay(now, getSettings(db)));
   assert.deepEqual([half().ready, half().in_shop_stock], ['IN_SHOP', 2]);
 
   const bf = getPublicMenu(db, now).cakes.find((c) => c.name === 'Black Forest').prices;

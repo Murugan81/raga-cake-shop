@@ -1,5 +1,5 @@
 {
-  "name": "raga-server",
+  "name": "shop-server",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,13 +7,15 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../.env src/index.js",
     "start": "node src/index.js",
-    "test": "TZ=UTC node --test test/"
+    "test": "SHOP_CONFIG_DIR=test/fixtures/config TZ=UTC node --test test/"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
+    "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0"
   }
 }

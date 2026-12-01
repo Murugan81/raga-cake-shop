@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import ExcelJS from 'exceljs';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'raga-excel-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'shop-excel-'));
 process.env.DATA_DIR = DATA;
 const { db } = await import('../src/db/index.js');
 const { createOrder } = await import('../src/orders/create.js');
@@ -74,17 +74,17 @@ describe('workbook contents', () => {
     assert.equal(ra[0], a.serial);
     assert.equal(ra[1].toISOString(), '2026-12-01T10:00:00.000Z'); // shows 10:00 AM (India time) in Excel
     assert.deepEqual(ra.slice(2, 11).map((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v)),
-      ['Priya', '9876543210', 'Birthday', 'Regular', 'Black Forest', '1 kg', 900, '2026-12-01', '6:00 PM']);
+      ['Priya', '9876543210', 'Birthday', 'Regular Cakes', 'Black Forest', '1 kg', 900, '2026-12-01', '6:00 PM']);
     assert.deepEqual(ra.slice(11), ['Pickup', '', 'Happy Birthday', 'Less sugar', 'Pending']);
 
-    assert.equal(rb[4], 'Other: Anniversary');
+    assert.equal(rb[4], 'Other Celebration: Anniversary');
     assert.equal(rb[8], 1850);
     assert.equal(rb[10], '10:30 AM');
     assert.equal(rb[11], 'Delivery (up to 3 km)');
     assert.equal(rb[12], '12 Anna Nagar, Madurai, Landmark: Near temple');
     assert.equal(rb[15], 'Confirmed');
 
-    assert.equal(rc[5], 'Customize');
+    assert.equal(rc[5], 'Customize Cake');
     assert.equal(rc[6], 'Custom cake (Vanilla + Red Velvet)');
     assert.equal(rc[7], '1.5 kg');
     assert.equal(rc[8], 1450); // 1200 + 250 far delivery

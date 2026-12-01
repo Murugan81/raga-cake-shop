@@ -1,0 +1,74 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadShopConfig, loadMenuSeed, validateShopConfig, validateMenuSeed } from '../src/shop-config.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const REAL = path.join(ROOT, 'config');
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+describe('config files', () => {
+  test('the real shop config and menu are valid', () => {
+    const shop = loadShopConfig(REAL);
+    assert.ok(loadMenuSeed(shop, REAL).cakes.length > 0);
+  });
+
+  test('the blank example config and menu are valid templates', () => {
+    const example = validateShopConfig(JSON.parse(fs.readFileSync(path.join(REAL, 'shop.config.example.json'), 'utf8')));
+    validateMenuSeed(JSON.parse(fs.readFileSync(path.join(REAL, 'menu.seed.example.json'), 'utf8')), example);
+  });
+
+  test('mistakes are reported clearly', () => {
+    const good = loadShopConfig(REAL);
+    const bad = clone(good);
+    bad.shop.whatsapp = '+91 95';
+    bad.theme.brand = 'pink';
+    bad.booking.serial_prefix = 'too-long!';
+    bad.settings.open_days = ['funday'];
+    bad.settings.cake_types.REGULAR.in_shop_weights = [3];
+    bad.settings.cake_types.CUSTOM = bad.settings.cake_types.REGULAR;
+    assert.throws(() => validateShopConfig(bad), (err) => {
+      for (const s of ['shop.whatsapp', 'theme.brand', 'booking.serial_prefix', 'settings.open_days',
+        'REGULAR.in_shop_weights', 'CUSTOM: code must be']) assert.ok(err.message.includes(s), `missing: ${s}\n${err.message}`);
+      return true;
+    });
+
+    const menu = { cakes: [{ type: 'NOPE', name: 'X', prices: {} }, { type: 'REGULAR', name: 'Y', prices: { 0.5: 400 } }] };
+    assert.throws(() => validateMenuSeed(menu, good), /type must be one of[\s\S]*prices needed for exactly 0\.5, 1, 2 kg/);
+  });
+});
+
+describe('no shop details hard-coded in code', () => {
+  // Every shop-specific value from the real config must appear ONLY in config/ (and docs),
+  // never in server/ or client/ code. This keeps the app reusable for other shops.
+  const shop = loadShopConfig(REAL);
+  const needles = [
+    shop.shop.name, shop.shop.short_name, shop.shop.owner, shop.shop.address, shop.shop.phone,
+    shop.shop.whatsapp, shop.shop.whatsapp.slice(-10), shop.shop.domain, `${shop.booking.serial_prefix}-`,
+    shop.booking.excel_filename, shop.shop.address.split(',')[1]?.trim(),
+  ].filter((s) => s && s.length >= 4);
+
+  const files = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (['node_modules', 'dist', 'fixtures'].includes(e.name)) continue;
+      if (e.isDirectory()) walk(p);
+      else if (/\.(js|jsx|mjs|css|html|json|yml)$/.test(e.name) || ['Dockerfile', '.env.example'].includes(e.name)) files.push(p);
+    }
+  };
+  walk(path.join(ROOT, 'server'));
+  walk(path.join(ROOT, 'client'));
+  for (const f of ['Dockerfile', 'docker-compose.yml', '.env.example', 'package.json']) files.push(path.join(ROOT, f));
+
+  test(`checks ${needles.length} values across server/, client/ and Docker files`, () => {
+    const hits = [];
+    for (const f of files) {
+      const text = fs.readFileSync(f, 'utf8').toLowerCase();
+      for (const n of needles) if (text.includes(n.toLowerCase())) hits.push(`${path.relative(ROOT, f)}: "${n}"`);
+    }
+    assert.deepEqual(hits, []);
+  });
+});

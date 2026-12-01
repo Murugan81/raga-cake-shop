@@ -1,0 +1,116 @@
+{
+  "_readme": "Test fixture used by npm test (independent of the real shop config).",
+  "shop": {
+    "name": "Test Cake Studio",
+    "short_name": "Test Cakes",
+    "owner": "Test Owner",
+    "address": "1 Test Street, Test City – 600 000",
+    "phone": "+91 90000 00000",
+    "whatsapp": "919000000000",
+    "email": "",
+    "logo": "",
+    "domain": "test.example.com"
+  },
+  "locale": {
+    "currency": "INR",
+    "currency_symbol": "₹",
+    "language": "en-IN",
+    "timezone": "Asia/Kolkata",
+    "utc_offset_minutes": 330
+  },
+  "theme": {
+    "brand": "#b0305a",
+    "brand_dark": "#8a1f43",
+    "background": "#fff8f1",
+    "ink": "#2b1a14",
+    "whatsapp": "#25d366",
+    "font_sans": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+  },
+  "booking": {
+    "serial_prefix": "TCS",
+    "excel_filename": "test-orders.xlsx"
+  },
+  "occasions": [
+    {
+      "code": "BIRTHDAY",
+      "label": "Birthday"
+    },
+    {
+      "code": "WEDDING",
+      "label": "Wedding Day"
+    },
+    {
+      "code": "OTHER",
+      "label": "Other Celebration",
+      "needs_text": true,
+      "placeholder": "Anniversary, Baby shower, …"
+    }
+  ],
+  "settings": {
+    "open_time": "09:30",
+    "close_time": "22:00",
+    "open_days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun"
+    ],
+    "slot_minutes": 30,
+    "max_advance_days": 30,
+    "in_shop_ready_minutes": 30,
+    "long_prep_hours": 8,
+    "custom_min_hours": 24,
+    "cancel_window_hours": 3,
+    "cake_types": {
+      "REGULAR": {
+        "label": "Regular Cakes",
+        "weights": [
+          0.5,
+          1,
+          2
+        ],
+        "in_shop_weights": [
+          0.5,
+          1
+        ],
+        "limited_stock_weights": []
+      },
+      "SIGNATURE": {
+        "label": "Signature Cakes",
+        "weights": [
+          0.5,
+          1,
+          1.5
+        ],
+        "in_shop_weights": [
+          0.5
+        ],
+        "limited_stock_weights": [
+          0.5
+        ]
+      }
+    },
+    "limited_stock_default": 0,
+    "custom_cake": {
+      "label": "Customize Cake",
+      "price_per_kg": 800,
+      "min_kg": 1,
+      "step_kg": 0.5,
+      "max_kg": 10,
+      "max_flavours": 6,
+      "max_photos": 3,
+      "max_photo_mb": 5
+    },
+    "delivery": {
+      "near_km": 3,
+      "near_threshold": 1000,
+      "near_at_or_above": 50,
+      "near_below": 150,
+      "far": 250
+    },
+    "advance_percent": 50
+  }
+}

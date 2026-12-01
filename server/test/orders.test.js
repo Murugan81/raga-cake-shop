@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'raga-orders-'));
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'shop-orders-'));
 process.env.DATA_DIR = DATA;
 const { db } = await import('../src/db/index.js');
 const { createOrder, OrderError } = await import('../src/orders/create.js');
@@ -43,7 +43,7 @@ const orderCount = () => db.prepare('SELECT COUNT(*) AS n FROM orders').get().n;
 describe('placing an order', () => {
   test('saves a PENDING order with serial, receipt link, server price and history', () => {
     const o = place({ est_total: 1, cake_price: 1 }); // browser prices are ignored
-    assert.match(o.serial, /^RCS-261201-\d{3}$/);
+    assert.match(o.serial, /^TCS-261201-\d{3}$/);
     assert.equal(o.status, 'PENDING');
     assert.equal(o.cake_name, 'Black Forest');
     assert.equal(o.cake_price, 900);
@@ -144,10 +144,10 @@ describe('validation', () => {
 
 describe('Signature 1/2 kg shop stock', () => {
   const sig = (overrides) => ({ cake_type: 'SIGNATURE', cake_id: id('Red Velvet'), weight_kg: 0.5, ...overrides });
-  const stock = () => db.prepare("SELECT qty FROM daily_stock WHERE cake_id = ? AND day = '2026-12-01'").get(id('Red Velvet'))?.qty;
+  const stock = () => db.prepare("SELECT qty FROM daily_stock WHERE cake_id = ? AND weight_kg = 0.5 AND day = '2026-12-01'").get(id('Red Velvet'))?.qty;
 
   test('an early slot takes a piece from stock; at 0 the 8-hour rule applies', () => {
-    db.prepare("INSERT INTO daily_stock (cake_id, day, qty) VALUES (?, '2026-12-01', 1)").run(id('Red Velvet'));
+    db.prepare("INSERT INTO daily_stock (cake_id, weight_kg, day, qty) VALUES (?, 0.5, '2026-12-01', 1)").run(id('Red Velvet'));
     const o = place(sig({ delivery_time: '11:00' }));
     assert.equal(o.cake_price, 650);
     assert.equal(stock(), 0);
@@ -158,17 +158,17 @@ describe('Signature 1/2 kg shop stock', () => {
   });
 
   test('a slot after the 8-hour time does not use stock', () => {
-    db.prepare("UPDATE daily_stock SET qty = 2 WHERE cake_id = ? AND day = '2026-12-01'").run(id('Red Velvet'));
+    db.prepare("UPDATE daily_stock SET qty = 2 WHERE cake_id = ? AND weight_kg = 0.5 AND day = '2026-12-01'").run(id('Red Velvet'));
     const o = place(sig({ delivery_time: '19:00' }));
     assert.equal(stock(), 2);
     assert.equal(db.prepare('SELECT from_shop_stock FROM orders WHERE serial = ?').get(o.serial).from_shop_stock, 0);
   });
 
   test('out-of-hours bookings use the next opening day\'s stock', () => {
-    db.prepare("INSERT INTO daily_stock (cake_id, day, qty) VALUES (?, '2026-12-02', 1)").run(id('Cashew Nut'));
+    db.prepare("INSERT INTO daily_stock (cake_id, weight_kg, day, qty) VALUES (?, 0.5, '2026-12-02', 1)").run(id('Cashew Nut'));
     const o = place(sig({ cake_id: id('Cashew Nut'), delivery_date: '2026-12-02', delivery_time: '10:00' }), ist('2026-12-01 23:00'));
-    assert.match(o.serial, /^RCS-261201-/);
-    assert.equal(db.prepare("SELECT qty FROM daily_stock WHERE cake_id = ? AND day = '2026-12-02'").get(id('Cashew Nut')).qty, 0);
+    assert.match(o.serial, /^TCS-261201-/);
+    assert.equal(db.prepare("SELECT qty FROM daily_stock WHERE cake_id = ? AND weight_kg = 0.5 AND day = '2026-12-02'").get(id('Cashew Nut')).qty, 0);
   });
 });
 
@@ -190,10 +190,11 @@ describe('custom cake', () => {
   });
 
   test('custom cake rate comes from settings', async () => {
-    const { setSetting } = await import('../src/settings.js');
-    setSetting(db, 'custom_price_per_kg', 850);
+    const { setSetting, getSettings } = await import('../src/settings.js');
+    const cc = getSettings(db).custom_cake;
+    setSetting(db, 'custom_cake', { ...cc, price_per_kg: 850 });
     assert.equal(place(custom({}, { weight_kg: 2 })).cake_price, 1700);
-    setSetting(db, 'custom_price_per_kg', 800);
+    setSetting(db, 'custom_cake', cc);
   });
 
   test('custom validation', () => {
@@ -242,7 +243,7 @@ describe('HTTP API', () => {
     const r = await postJson({ ...base(), ...(await slotFor(`type=REGULAR&cake_id=${id('Black Forest')}&weight=1`)) });
     assert.equal(r.status, 201);
     const o = await r.json();
-    assert.match(o.serial, /^RCS-\d{6}-\d{3}$/);
+    assert.match(o.serial, /^TCS-\d{6}-\d{3}$/);
     assert.equal(o.receipt_token, undefined);
   });
 

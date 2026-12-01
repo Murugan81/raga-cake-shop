@@ -1,8 +1,8 @@
 {
-  "name": "raga-cake-shop",
+  "name": "cake-shop-app",
   "private": true,
   "version": "0.1.0",
-  "description": "RAGA CAKE Shop - cake ordering web app (PWA + Express + SQLite)",
+  "description": "Cake shop ordering web app template (PWA + Express + SQLite). Shop details live in config/.",
   "workspaces": [
     "client",
     "server"

@@ -21,12 +21,13 @@ export function ordersRouter(db, { onChange = () => {} } = {}) {
   router.post('/', bookingLimit, (req, res, next) => {
     if (!req.is('multipart/form-data')) return next();
     const s = getSettings(db);
-    orderUpload({ maxPhotos: s.custom_max_photos, maxPhotoMb: s.custom_max_photo_mb })(req, res, (err) => {
+    const { max_photos: maxPhotos, max_photo_mb: maxPhotoMb } = s.custom_cake;
+    orderUpload({ maxPhotos, maxPhotoMb })(req, res, (err) => {
       if (err instanceof multer.MulterError) {
         const msg = {
-          LIMIT_FILE_SIZE: `Each photo must be ${s.custom_max_photo_mb} MB or less`,
-          LIMIT_FILE_COUNT: `Up to ${s.custom_max_photos} photos`,
-          LIMIT_UNEXPECTED_FILE: `Up to ${s.custom_max_photos} photos`,
+          LIMIT_FILE_SIZE: `Each photo must be ${maxPhotoMb} MB or less`,
+          LIMIT_FILE_COUNT: `Up to ${maxPhotos} photos`,
+          LIMIT_UNEXPECTED_FILE: `Up to ${maxPhotos} photos`,
         }[err.code] ?? 'Upload failed';
         return res.status(400).json({ error: msg, fields: { photos: msg } });
       }

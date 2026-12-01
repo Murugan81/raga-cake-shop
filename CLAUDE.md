@@ -14,6 +14,8 @@ Build **Phase 1 (backend + working plain UI)** of a cake-ordering web app for RA
 
 Work step by step. After each step, commit with a clear message and tell me what's done and what's next.
 
+> **This app is a reusable template** for other cake/bakery shops. Never hard-code any shop detail in `client/` or `server/` — see **section 13** (and ask the A/B question from section 13 at the start of every session).
+
 ---
 
 ## 1. Business details (show in footer, receipt and "Contact" page)
@@ -42,7 +44,7 @@ Work step by step. After each step, commit with a clear message and tell me what
 - **Coolify setup:**
   - New project `raga-cake-shop`, resource from the GitHub repo (Dockerfile build pack).
   - Persistent volume at `/app/data`.
-  - Environment variables: `ADMIN_USER`, `ADMIN_PASSWORD_HASH`, `SHOP_WHATSAPP`, `JWT_SECRET`, `TZ=Asia/Kolkata`.
+  - Environment variables: `ADMIN_USER`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET`, `TZ=Asia/Kolkata`. (The shop WhatsApp number and all other shop details are in `config/shop.config.json`, not env vars — see section 13.)
   - Auto-deploy on push to `main`.
 - **Backups:** daily copy of the `data/` folder (DB + Excel), same approach as the n8n backup.
 
@@ -168,7 +170,7 @@ Opening hours are 9:30–22:00, all days. Pickup/delivery slots are every 30 min
 - **Cancel / Rebook / Change cake:**
   - Admin can edit any field. All changes are logged in an `order_history` table.
   - The customer can also request these from "Track order" (serial no + mobile). The request comes in as a *change request* for the admin to approve.
-  - **Cancel / change window: 3 hours from booking time** (config `CANCEL_WINDOW_HOURS=3`).
+  - **Cancel / change window: 3 hours from booking time** (`settings.cancel_window_hours` in `config/shop.config.json`, editable in admin).
     - Within the window: free cancel or change, and the advance is refunded.
     - After the window: cancel/change is not allowed online; the customer is told to "contact us on WhatsApp", and **paid amounts are not refunded**.
     - Show this rule on the review screen and the receipt.
@@ -261,3 +263,50 @@ Use only free-licence sources. Record each file's source URL and licence in `MED
 - [ ] Cancel / rebook / change works, and history is logged
 - [ ] Deployed at the sub-domain with SSL, auto-deploy from GitHub, and the data volume persists after redeploy
 - [ ] README explains how to run locally, the env variables, and how to back up
+
+---
+
+## 13. NEW CLIENT SETUP (template rules — permanent)
+
+**Goal:** after RAGA CAKE Shop is finished, the same code is reused for other customers (other cake/bakery shops).
+
+### 13.1 Ask first, every session
+At the start of **every** new session, before any work, ask:
+> "Is this **(A)** the existing RAGA CAKE Shop project, or **(B)** a NEW customer project from this template?"
+
+- **A:** continue normally.
+- **B:** do **not** change anything until you have asked the owner, **one group at a time**:
+  - a) **Business:** shop name, owner, full address, WhatsApp/phone, email, opening hours, open days, logo
+  - b) **Menu:** occasions, cake types, cake names, weights, prices, what's included
+  - c) **Rules:** booking time rules, delivery charges, advance %, cancel window, custom-cake rate
+  - d) **Look:** theme colours/fonts or "same as RAGA", images and music (fetch new, or the customer gives them)
+  - e) **Hosting:** GitHub repo name, sub-domain, Coolify project name
+
+  Then show a full **summary table** and wait for "confirm".
+- **After "confirm":**
+  - Replace all RAGA details with the new customer's details in `config/` files, CLAUDE.md sections 1, 3, 4, 7, 8, and the README.
+  - Remove RAGA's data:
+    - empty `data/` (database, Excel, uploads)
+    - remove RAGA-specific media and their `MEDIA_CREDITS.md` / `config/media.json` entries
+    - reset the serial counter (a fresh database does this)
+    - new admin password and new `JWT_SECRET`
+  - Search the whole project for `RAGA`, `Eswari`, `9566612707`, `Lakshmi Nagar`, `ragacake` and confirm **zero results** remain (except this rule text).
+  - Commit as **"Setup for <new shop name>"** and tell the owner the next steps (new GitHub repo, Coolify project, DNS).
+
+### 13.2 One config for all shop details
+| File | What it holds |
+|---|---|
+| `config/shop.config.json` | Shop name, short name, owner, address, phone, WhatsApp, email, logo, domain; currency and time zone; theme colours and font; serial prefix (e.g. `RCS`) and Excel file name; occasions; and under `settings`: opening hours, open days, slot length, time rules, cake types with their weights, custom-cake rate and limits, delivery charges, advance %, cancel window |
+| `config/menu.seed.json` | Starting menu: cakes, type, prices per weight, description, what's included. Loaded into the database on first run only; after that the admin panel edits it. |
+| `config/media.json` | List of images and music with source URL and licence |
+| `config/*.example.json` | Blank templates for a new customer |
+
+- `settings` values are copied into the database on first run; after that the admin panel owns them.
+- **No shop name, number, address or price may be hard-coded anywhere in `client/` or `server/`.** Everything reads from config or the database.
+  - The server loads config through `server/src/shop-config.js`, which validates it at start-up.
+  - The client gets shop details from `GET /api/shop` and `/api/menu`; the shop name and theme colours are injected at build time by `client/vite.config.js`.
+- The automated test `server/test/config.test.js` fails if any value from `config/shop.config.json` appears in `server/`, `client/` or the Docker files.
+- Tests use their own fixture config in `server/test/fixtures/config/`, so they pass for any customer.
+
+### 13.3 Never mix customers
+One GitHub repo, one Coolify project and one database per customer.

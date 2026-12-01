@@ -1,4 +1,4 @@
-// Runs in a worker thread: read-only snapshot of the DB -> raga-orders.xlsx.
+// Runs in a worker thread: read-only snapshot of the DB -> the Excel workbook.
 import { parentPort, workerData } from 'node:worker_threads';
 import Database from 'better-sqlite3';
 import { writeExcelFile } from './excel.js';

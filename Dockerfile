@@ -5,6 +5,8 @@ COPY package.json package-lock.json ./
 COPY client/package.json client/
 COPY server/package.json server/
 RUN npm ci --workspace client --include-workspace-root=false
+COPY config/ config/
+COPY server/src/shop-config.js server/src/shop-config.js
 COPY client/ client/
 RUN npm run build --workspace client
 
@@ -26,6 +28,7 @@ ENV NODE_ENV=production \
     TZ=Asia/Kolkata
 WORKDIR /app
 COPY --from=server-deps /app/node_modules ./node_modules
+COPY config/ config/
 COPY server/ server/
 COPY --from=client-build /app/client/dist client/dist
 RUN mkdir -p /app/data && chown -R node:node /app/data

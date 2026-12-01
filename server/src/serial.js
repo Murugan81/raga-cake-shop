@@ -1,7 +1,9 @@
 import { istParts } from './time.js';
+import { shop } from './config.js';
 
 /**
- * Next booking serial: RCS-YYMMDD-### (IST date, resets daily, unique).
+ * Next booking serial: <PREFIX>-YYMMDD-### (shop date, resets daily, unique).
+ * PREFIX = booking.serial_prefix in config/shop.config.json.
  * Single atomic statement; call it inside the same transaction as the order
  * insert so a failed insert also rolls back the counter.
  */
@@ -15,5 +17,5 @@ export function nextSerial(db, now = new Date()) {
        RETURNING last`
     )
     .get(day);
-  return `RCS-${day}-${String(last).padStart(3, '0')}`;
+  return `${shop.booking.serial_prefix}-${day}-${String(last).padStart(3, '0')}`;
 }

@@ -1,7 +1,9 @@
 // Ordered schema migrations. Never edit a migration that has shipped — add a new one.
+// Allowed values for cake types and occasions come from config, so they are
+// checked in the app, not with CHECK constraints here.
 // Applied version is tracked in SQLite's PRAGMA user_version.
 // Money is stored as whole rupees (INTEGER). Timestamps are ISO-8601 UTC; delivery
-// date/time are IST calendar values ('YYYY-MM-DD', 'HH:MM').
+// date/time are shop-time calendar values ('YYYY-MM-DD', 'HH:MM').
 export const migrations = [
   /* 1: initial schema */ `
   CREATE TABLE settings (
@@ -13,7 +15,7 @@ export const migrations = [
   CREATE TABLE cakes (
     id              INTEGER PRIMARY KEY,
     name            TEXT NOT NULL,
-    type            TEXT NOT NULL CHECK (type IN ('REGULAR','SIGNATURE')),
+    type            TEXT NOT NULL,                   -- key of settings.cake_types
     description     TEXT NOT NULL DEFAULT '',
     included        TEXT NOT NULL DEFAULT '',        -- "What's included"
     eggless         INTEGER NOT NULL DEFAULT 0 CHECK (eggless IN (0,1)),
@@ -32,29 +34,30 @@ export const migrations = [
     PRIMARY KEY (cake_id, weight_kg)
   );
 
-  -- Signature 1/2 kg pieces in the shop today (set by admin each day)
+  -- Ready-made pieces in the shop per day, for limited-stock weights (set by admin each day)
   CREATE TABLE daily_stock (
-    cake_id  INTEGER NOT NULL REFERENCES cakes(id) ON DELETE CASCADE,
-    day      TEXT    NOT NULL,                        -- YYYY-MM-DD (IST)
-    qty      INTEGER NOT NULL CHECK (qty >= 0),
-    PRIMARY KEY (cake_id, day)
+    cake_id    INTEGER NOT NULL REFERENCES cakes(id) ON DELETE CASCADE,
+    weight_kg  REAL    NOT NULL,
+    day        TEXT    NOT NULL,                      -- YYYY-MM-DD (shop time)
+    qty        INTEGER NOT NULL CHECK (qty >= 0),
+    PRIMARY KEY (cake_id, weight_kg, day)
   );
 
   CREATE TABLE serial_counters (
-    day   TEXT PRIMARY KEY,                           -- YYMMDD (IST)
+    day   TEXT PRIMARY KEY,                           -- YYMMDD (shop time)
     last  INTEGER NOT NULL
   );
 
   CREATE TABLE orders (
     id                  INTEGER PRIMARY KEY,
-    serial              TEXT NOT NULL UNIQUE,         -- RCS-YYMMDD-###
+    serial              TEXT NOT NULL UNIQUE,         -- <PREFIX>-YYMMDD-###
     receipt_token       TEXT NOT NULL UNIQUE,         -- for /receipt/<serial>?k=<token>
     status              TEXT NOT NULL DEFAULT 'PENDING'
                         CHECK (status IN ('PENDING','CONFIRMED','READY','DELIVERED','CANCELLED','REBOOKED')),
     booked_at           TEXT NOT NULL,
-    occasion            TEXT NOT NULL CHECK (occasion IN ('BIRTHDAY','WEDDING','OTHER')),
+    occasion            TEXT NOT NULL,                -- code from config occasions
     occasion_other      TEXT,
-    cake_type           TEXT NOT NULL CHECK (cake_type IN ('REGULAR','SIGNATURE','CUSTOM')),
+    cake_type           TEXT NOT NULL,                -- settings.cake_types key or CUSTOM
     cake_id             INTEGER REFERENCES cakes(id) ON DELETE SET NULL,
     cake_name           TEXT NOT NULL,                -- snapshot at booking time
     weight_kg           REAL NOT NULL CHECK (weight_kg > 0),

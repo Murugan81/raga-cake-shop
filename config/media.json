@@ -1,0 +1,5 @@
+{
+  "_readme": "Images and music in client/public/media. Every file needs its source URL and licence (also listed in MEDIA_CREDITS.md). Filled in the media step; the owner can replace files from the admin Media tab.",
+  "images": [],
+  "music": []
+}

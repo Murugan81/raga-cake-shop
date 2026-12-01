@@ -1,4 +1,4 @@
-// Excel workbook raga-orders.xlsx (CLAUDE.md section 7). SQLite is the master copy:
+// Excel workbook (file name from config booking.excel_filename; CLAUDE.md section 7). SQLite is the master copy:
 // the whole workbook is rebuilt from the DB, written to a temp file and renamed
 // into place, so the file on disk is never half-written. A single-runner queue
 // coalesces bursts of changes into as few rebuilds as possible and never runs
@@ -7,31 +7,42 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
 import ExcelJS from 'exceljs';
-import { config } from './config.js';
+import { config, shop } from './config.js';
+import { getSettings } from './settings.js';
+import { CUSTOM_TYPE } from './shop-config.js';
 
-export const EXCEL_FILE = path.join(config.dataDir, 'raga-orders.xlsx');
+export const EXCEL_FILE = path.join(config.dataDir, shop.booking.excel_filename);
 
-const IST_OFFSET_MS = 330 * 60_000;
-const OCCASION = { BIRTHDAY: 'Birthday', WEDDING: 'Wedding Day', OTHER: 'Other Celebration' };
-const TYPE = { REGULAR: 'Regular', SIGNATURE: 'Signature', CUSTOM: 'Customize' };
+const OFFSET_MS = shop.locale.utc_offset_minutes * 60_000;
 const STATUS = { PENDING: 'Pending', CONFIRMED: 'Confirmed', READY: 'Ready', DELIVERED: 'Delivered', CANCELLED: 'Cancelled', REBOOKED: 'Rebooked' };
 
-// Excel has no time zones: shift UTC timestamps so the cell shows India time.
-const istCell = (iso) => (iso ? new Date(Date.parse(iso) + IST_OFFSET_MS) : null);
+// Excel has no time zones: shift UTC timestamps so the cell shows shop time.
+const istCell = (iso) => (iso ? new Date(Date.parse(iso) + OFFSET_MS) : null);
 const dateCell = (ymd) => (ymd ? new Date(`${ymd}T00:00:00Z`) : null);
 const time12 = (hhmm) => {
   const [h, m] = hhmm.split(':').map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
-const occasion = (o) => (o.occasion === 'OTHER' && o.occasion_other ? `Other: ${o.occasion_other}` : OCCASION[o.occasion]);
-const fulfilment = (o) => (o.fulfilment === 'PICKUP' ? 'Pickup' : `Delivery (${o.distance_band === 'FAR' ? 'above 3 km' : 'up to 3 km'})`);
 const address = (o) => [o.address, o.landmark && `Landmark: ${o.landmark}`].filter(Boolean).join(', ');
 
-const RUPEES = '"₹"#,##0';
+// Labels that depend on config/settings (occasion names, cake type names, delivery distance).
+function labels(s) {
+  const occ = Object.fromEntries(shop.occasions.map((x) => [x.code, x.label]));
+  const types = { ...Object.fromEntries(Object.entries(s.cake_types).map(([k, t]) => [k, t.label])), [CUSTOM_TYPE]: s.custom_cake.label };
+  return {
+    occasion: (o) => (o.occasion_other ? `${occ[o.occasion] ?? o.occasion}: ${o.occasion_other}` : occ[o.occasion] ?? o.occasion),
+    type: (o) => types[o.cake_type] ?? o.cake_type,
+    fulfilment: (o) => (o.fulfilment === 'PICKUP' ? 'Pickup'
+      : `Delivery (${o.distance_band === 'FAR' ? 'above' : 'up to'} ${s.delivery.near_km} km)`),
+  };
+}
+
+const MONEY = `"${shop.locale.currency_symbol}"#,##0`;
+const HEADER_ARGB = `FF${shop.theme.brand.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3').toUpperCase()}`;
 const DATETIME = 'dd-mmm-yyyy h:mm AM/PM';
 const DATE = 'dd-mmm-yyyy';
 
-const SHEETS = {
+const sheets = (L) => ({
   booking: {
     name: 'Order Booking',
     columns: [
@@ -39,14 +50,14 @@ const SHEETS = {
       { header: 'Booked At', width: 21, fmt: DATETIME, value: (o) => istCell(o.booked_at) },
       { header: 'Customer Name', width: 22, value: (o) => o.customer_name },
       { header: 'Mobile', width: 13, value: (o) => o.mobile },
-      { header: 'Occasion', width: 20, value: occasion },
-      { header: 'Cake Type', width: 11, value: (o) => TYPE[o.cake_type] },
+      { header: 'Occasion', width: 20, value: L.occasion },
+      { header: 'Cake Type', width: 15, value: L.type },
       { header: 'Cake Name', width: 30, value: (o) => o.cake_name },
       { header: 'Weight', width: 9, value: (o) => `${o.weight_kg} kg` },
-      { header: 'Est. Price', width: 11, fmt: RUPEES, value: (o) => o.est_total },
+      { header: 'Est. Price', width: 11, fmt: MONEY, value: (o) => o.est_total },
       { header: 'Delivery Date', width: 14, fmt: DATE, value: (o) => dateCell(o.delivery_date) },
       { header: 'Delivery Time', width: 13, value: (o) => time12(o.delivery_time) },
-      { header: 'Pickup/Delivery', width: 22, value: fulfilment },
+      { header: 'Pickup/Delivery', width: 22, value: L.fulfilment },
       { header: 'Address', width: 40, value: address },
       { header: 'Message on Cake', width: 26, value: (o) => o.message_on_cake ?? '' },
       { header: 'Remarks', width: 30, value: (o) => o.remarks ?? '' },
@@ -63,9 +74,9 @@ const SHEETS = {
       { header: 'Mobile', width: 13, value: (o) => o.mobile },
       { header: 'Cake Name', width: 30, value: (o) => o.cake_name },
       { header: 'Weight', width: 9, value: (o) => `${o.weight_kg} kg` },
-      { header: 'Final Price', width: 12, fmt: RUPEES, value: (o) => o.final_total },
-      { header: 'Advance', width: 11, fmt: RUPEES, value: (o) => o.advance_amount ?? 0 },
-      { header: 'Balance', width: 11, fmt: RUPEES, value: (o) => (o.final_total ?? 0) - (o.advance_amount ?? 0) },
+      { header: 'Final Price', width: 12, fmt: MONEY, value: (o) => o.final_total },
+      { header: 'Advance', width: 11, fmt: MONEY, value: (o) => o.advance_amount ?? 0 },
+      { header: 'Balance', width: 11, fmt: MONEY, value: (o) => (o.final_total ?? 0) - (o.advance_amount ?? 0) },
       { header: 'Delivery Date', width: 14, fmt: DATE, value: (o) => dateCell(o.delivery_date) },
       { header: 'Delivery Time', width: 13, value: (o) => time12(o.delivery_time) },
       { header: 'Notes', width: 40, value: (o) => [o.advance_amount ? (o.advance_paid ? 'Advance paid' : 'Advance not paid') : null, o.admin_notes].filter(Boolean).join('. ') },
@@ -73,14 +84,14 @@ const SHEETS = {
     ],
     rows: (db) => db.prepare('SELECT * FROM orders WHERE confirmed_at IS NOT NULL ORDER BY confirmed_at, id').all(),
   },
-};
+});
 
 function addSheet(wb, db, def) {
   const ws = wb.addWorksheet(def.name, { views: [{ state: 'frozen', ySplit: 1 }] });
   ws.columns = def.columns.map((c, i) => ({ header: c.header, key: String(i), width: c.width, style: c.fmt ? { numFmt: c.fmt } : {} }));
   const header = ws.getRow(1);
   header.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-  header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFB0305A' } };
+  header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HEADER_ARGB } };
   header.alignment = { vertical: 'middle' };
   ws.getColumn(4).numFmt = '@'; // mobile as text (no 9.88E+09)
 
@@ -91,10 +102,11 @@ function addSheet(wb, db, def) {
 
 export function buildWorkbook(db) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'RAGA CAKE Shop';
+  wb.creator = shop.shop.name;
   wb.created = new Date();
-  addSheet(wb, db, SHEETS.booking);
-  addSheet(wb, db, SHEETS.confirm);
+  const defs = sheets(labels(getSettings(db)));
+  addSheet(wb, db, defs.booking);
+  addSheet(wb, db, defs.confirm);
   return wb;
 }
 

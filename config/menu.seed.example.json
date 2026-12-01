@@ -1,0 +1,29 @@
+{
+  "_readme": "EXAMPLE / TEMPLATE. Copy to menu.seed.json. type = a key of settings.cake_types; prices = one price per weight of that type.",
+  "cakes": [
+    {
+      "type": "REGULAR",
+      "name": "Cake name",
+      "prices": {
+        "1": 0,
+        "2": 0,
+        "0.5": 0
+      },
+      "description": "Short description",
+      "included": "Sponge, cream, toppings",
+      "eggless": false
+    },
+    {
+      "type": "SIGNATURE",
+      "name": "Cake name",
+      "prices": {
+        "1": 0,
+        "0.5": 0,
+        "1.5": 0
+      },
+      "description": "Short description",
+      "included": "Sponge, cream, toppings",
+      "eggless": false
+    }
+  ]
+}

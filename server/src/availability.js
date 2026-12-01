@@ -1,19 +1,17 @@
 import { getSettings } from './settings.js';
 import { getInShopStock } from './menu.js';
-import { availableSlots, checkWeight, validateDelivery } from './booking-rules.js';
-
-const TYPES = ['REGULAR', 'SIGNATURE', 'CUSTOM'];
+import { CUSTOM_TYPE, availableSlots, checkWeight, isLimitedStock, validateDelivery } from './booking-rules.js';
 
 /**
  * Resolve and check what the customer is ordering; returns the arguments the
- * booking rules need, or { error }. Used by the slots API and (next step) by order creation.
+ * booking rules need, or { error }. Used by the slots API and by order creation.
  */
 export function resolveBookingItem(db, { type, cakeId, weightKg }, now = new Date()) {
   const settings = getSettings(db);
-  if (!TYPES.includes(type)) return { error: 'Choose a cake type' };
+  if (type !== CUSTOM_TYPE && !settings.cake_types[type]) return { error: 'Choose a cake type' };
 
   let cake = null;
-  if (type !== 'CUSTOM') {
+  if (type !== CUSTOM_TYPE) {
     if (!Number.isInteger(cakeId)) return { error: 'Choose a cake' };
     cake = db.prepare('SELECT id, name, type FROM cakes WHERE id = ? AND active = 1').get(cakeId);
     if (!cake || cake.type !== type) return { error: 'This cake is not available' };
@@ -21,7 +19,7 @@ export function resolveBookingItem(db, { type, cakeId, weightKg }, now = new Dat
   const weightError = checkWeight(type, weightKg, settings);
   if (weightError) return { error: weightError };
 
-  const inShopStock = cake && type === 'SIGNATURE' ? getInShopStock(db, cake.id, now, settings) : 0;
+  const inShopStock = cake && isLimitedStock(type, weightKg, settings) ? getInShopStock(db, cake.id, weightKg, now, settings) : 0;
   return { cake, args: { now, type, weightKg, settings, inShopStock } };
 }
 

@@ -1,18 +1,36 @@
 // Booking time rules (CLAUDE.md section 4). Pure functions: no DB, no clock —
 // callers pass `now`, settings and stock, so every rule is unit-testable.
+// Cake types, weights, hours and open days all come from settings (config/shop.config.json).
 import { addDays, fromMinutes, isDateStr, isTimeStr, istDate, istMinutes, istMoment, toMinutes } from './time.js';
+import { CUSTOM_TYPE, DAY_CODES } from './shop-config.js';
+
+export { CUSTOM_TYPE };
 
 export const READY = {
-  IN_SHOP: 'IN_SHOP',     // ~30 min
-  LONG_PREP: 'LONG_PREP', // 8 hours or next day
-  CUSTOM: 'CUSTOM',       // at least 24 hours
+  IN_SHOP: 'IN_SHOP',     // ready in ~in_shop_ready_minutes
+  LONG_PREP: 'LONG_PREP', // long_prep_hours, or next open day
+  CUSTOM: 'CUSTOM',       // at least custom_min_hours
 };
 
-/** Hand-over slots for one day: open, open+30, ... up to close - 30 (cake handed over before closing). */
+const DAY_NAMES = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' };
+
+/** Hand-over slots for one day: open, open+slot, ... up to close - slot (cake handed over before closing). */
 function hours(s) {
   const open = toMinutes(s.open_time);
   const close = toMinutes(s.close_time);
   return { open, close, step: s.slot_minutes, lastSlot: close - s.slot_minutes };
+}
+
+export const dayCode = (dateStr) => DAY_CODES[new Date(`${dateStr}T00:00:00Z`).getUTCDay()];
+export const isOpenDay = (dateStr, s) => s.open_days.includes(dayCode(dateStr));
+
+/** First open date on or after dateStr. */
+export function nextOpenDate(dateStr, s) {
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(dateStr, i);
+    if (isOpenDay(d, s)) return d;
+  }
+  throw new Error('No open days configured');
 }
 
 export function daySlots(s) {
@@ -22,51 +40,55 @@ export function daySlots(s) {
   return out;
 }
 
-/** Orders placed outside opening hours count from opening time (today if before opening, else tomorrow). */
+/** Orders placed outside opening hours (or on a closed day) count from the next opening time. */
 export function effectiveStart(now, s) {
   const { open, close } = hours(s);
   const date = istDate(now);
   const min = istMinutes(now);
-  if (min < open) return istMoment(date, open);
-  if (min >= close) return istMoment(addDays(date, 1), open);
-  return now;
+  if (isOpenDay(date, s)) {
+    if (min < open) return istMoment(date, open);
+    if (min < close) return now;
+  }
+  return istMoment(nextOpenDate(addDays(date, 1), s), open);
 }
 
-/** First hand-over slot at or after `moment`; rolls to next day's opening if past the last slot. */
+/** First hand-over slot at or after `moment`; rolls to the next open day if past the last slot. */
 export function firstSlotAtOrAfter(moment, s) {
   const { open, lastSlot, step } = hours(s);
   const date = istDate(moment);
   const min = istMinutes(moment);
+  if (!isOpenDay(date, s)) return { date: nextOpenDate(date, s), time: fromMinutes(open) };
   if (min <= open) return { date, time: fromMinutes(open) };
   const t = open + Math.ceil((min - open) / step) * step;
   if (t <= lastSlot) return { date, time: fromMinutes(t) };
-  return { date: addDays(date, 1), time: fromMinutes(open) };
+  return { date: nextOpenDate(addDays(date, 1), s), time: fromMinutes(open) };
 }
 
 /** Is the weight allowed for this cake type? Returns an error message or null. */
 export function checkWeight(type, weightKg, s) {
   if (typeof weightKg !== 'number' || !Number.isFinite(weightKg)) return 'Weight is required';
-  if (type === 'CUSTOM') {
-    if (weightKg < s.custom_min_kg) return `Minimum weight for a custom cake is ${s.custom_min_kg} kg`;
-    if (weightKg > s.custom_max_kg) return `Maximum weight for a custom cake is ${s.custom_max_kg} kg`;
-    const steps = weightKg / s.custom_step_kg;
-    if (Math.abs(steps - Math.round(steps)) > 1e-9) return `Custom cake weight must be in ${s.custom_step_kg} kg steps`;
+  if (type === CUSTOM_TYPE) {
+    const c = s.custom_cake;
+    if (weightKg < c.min_kg) return `Minimum weight for a custom cake is ${c.min_kg} kg`;
+    if (weightKg > c.max_kg) return `Maximum weight for a custom cake is ${c.max_kg} kg`;
+    const steps = weightKg / c.step_kg;
+    if (Math.abs(steps - Math.round(steps)) > 1e-9) return `Custom cake weight must be in ${c.step_kg} kg steps`;
     return null;
   }
-  const allowed = s.weights[type];
-  if (!allowed) return 'Unknown cake type';
-  if (!allowed.includes(weightKg)) return `Allowed weights: ${allowed.map((w) => `${w} kg`).join(', ')}`;
+  const t = s.cake_types[type];
+  if (!t) return 'Unknown cake type';
+  if (!t.weights.includes(weightKg)) return `Allowed weights: ${t.weights.map((w) => `${w} kg`).join(', ')}`;
   return null;
 }
 
-/**
- * Which rule applies. `inShopStock` matters only for weights the shop keeps ready
- * but in limited stock (Signature 1/2 kg): when it is 0, the 8-hour rule applies.
- */
+/** Weights the shop keeps ready but only a few pieces of (admin sets the count each day). */
+export const isLimitedStock = (type, weightKg, s) => !!s.cake_types[type]?.limited_stock_weights?.includes(weightKg);
+
+/** Which rule applies. For limited-stock weights, 0 pieces left means the long-prep rule. */
 export function readinessFor(type, weightKg, s, inShopStock) {
-  if (type === 'CUSTOM') return READY.CUSTOM;
-  if (!s.in_shop_weights[type]?.includes(weightKg)) return READY.LONG_PREP;
-  if (type === 'SIGNATURE' && !(inShopStock > 0)) return READY.LONG_PREP;
+  if (type === CUSTOM_TYPE) return READY.CUSTOM;
+  if (!s.cake_types[type]?.in_shop_weights.includes(weightKg)) return READY.LONG_PREP;
+  if (isLimitedStock(type, weightKg, s) && !(inShopStock > 0)) return READY.LONG_PREP;
   return READY.IN_SHOP;
 }
 
@@ -84,7 +106,7 @@ export function earliestSlot({ now, type, weightKg, settings: s, inShopStock = 0
   return { readiness, ...firstSlotAtOrAfter(ready, s) };
 }
 
-/** All valid slots from the earliest one up to `max_advance_days` ahead. */
+/** All valid slots from the earliest one up to `max_advance_days` ahead (closed days skipped). */
 export function availableSlots(args) {
   const s = args.settings;
   const earliest = earliestSlot(args);
@@ -92,6 +114,7 @@ export function availableSlots(args) {
   const slots = daySlots(s);
   const days = [];
   for (let d = earliest.date; d <= lastDate; d = addDays(d, 1)) {
+    if (!isOpenDay(d, s)) continue;
     const times = d === earliest.date ? slots.filter((t) => t >= earliest.time) : slots;
     if (times.length) days.push({ date: d, slots: times });
   }
@@ -109,6 +132,7 @@ export function validateDelivery({ deliveryDate, deliveryTime, ...args }) {
 
   if (!isDateStr(deliveryDate)) return fail('Delivery date is required (YYYY-MM-DD)');
   if (!isTimeStr(deliveryTime)) return fail('Delivery time is required (HH:MM)');
+  if (!isOpenDay(deliveryDate, s)) return fail(`Sorry, we are closed on ${DAY_NAMES[dayCode(deliveryDate)]}. Please choose another date`);
   if (!daySlots(s).includes(deliveryTime)) {
     return fail(`Delivery time must be a ${s.slot_minutes}-minute slot between ${s.open_time} and ${fromMinutes(hours(s).lastSlot)}`);
   }

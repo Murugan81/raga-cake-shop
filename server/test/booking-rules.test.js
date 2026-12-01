@@ -155,3 +155,40 @@ describe('slot list for the date/time picker', () => {
     assert.deepEqual(r.days[0], { date: '2026-12-02', slots: ['20:00', '20:30', '21:00', '21:30'] });
   });
 });
+
+describe('open days (closed days are skipped)', () => {
+  // 2026-12-06 is a Sunday
+  const closedSun = { ...S, open_days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'] };
+  const e = (now, type, w) => {
+    const r = earliestSlot({ now: ist(now), type, weightKg: w, settings: closedSun });
+    return `${r.date} ${r.time}`;
+  };
+  test('ready time that lands on a closed day moves to the next open day', () => {
+    assert.equal(e('2026-12-05 20:00', 'REGULAR', 2), '2026-12-07 09:30');   // Sat evening, 8 h -> Mon
+    assert.equal(e('2026-12-05 11:00', 'CUSTOM', 1), '2026-12-07 09:30');    // Sat + 24 h = Sun -> Mon
+    assert.equal(e('2026-12-05 21:45', 'REGULAR', 1), '2026-12-07 09:30');   // Sat after last slot -> Mon
+  });
+  test('orders placed on a closed day count from the next opening', () => {
+    assert.equal(e('2026-12-06 12:00', 'REGULAR', 1), '2026-12-07 10:00');
+    assert.equal(e('2026-12-06 12:00', 'REGULAR', 2), '2026-12-07 17:30');
+  });
+  test('closed days are never offered or accepted', () => {
+    const r = availableSlots({ now: ist('2026-12-04 10:00'), type: 'REGULAR', weightKg: 1, settings: closedSun });
+    assert.ok(!r.days.some((d) => d.date === '2026-12-06'));
+    assert.ok(r.days.some((d) => d.date === '2026-12-07'));
+    const v = validateDelivery({ now: ist('2026-12-04 10:00'), type: 'REGULAR', weightKg: 1, settings: closedSun, deliveryDate: '2026-12-06', deliveryTime: '12:00' });
+    assert.match(v.error, /closed on Sunday/);
+  });
+});
+
+describe('cake types come from settings', () => {
+  test('a new shop can define its own types and limited-stock weights', () => {
+    const s = { ...S, cake_types: { CLASSIC: { label: 'Classic', weights: [1, 2], in_shop_weights: [1], limited_stock_weights: [1] } } };
+    assert.equal(checkWeight('CLASSIC', 2, s), null);
+    assert.match(checkWeight('CLASSIC', 0.5, s), /Allowed weights: 1 kg, 2 kg/);
+    assert.equal(checkWeight('REGULAR', 1, s), 'Unknown cake type');
+    assert.equal(readinessFor('CLASSIC', 1, s, 2), READY.IN_SHOP);
+    assert.equal(readinessFor('CLASSIC', 1, s, 0), READY.LONG_PREP);
+    assert.equal(readinessFor('CLASSIC', 2, s, 5), READY.LONG_PREP);
+  });
+});

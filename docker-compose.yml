@@ -12,8 +12,8 @@ services:
       DATA_DIR: /app/data
       TZ: Asia/Kolkata
     volumes:
-      - raga-data:/app/data
+      - shop-data:/app/data
     restart: unless-stopped
 
 volumes:
-  raga-data:
+  shop-data:

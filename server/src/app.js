@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { shop } from './config.js';
+import { getSettings } from './settings.js';
 import { getPublicMenu } from './menu.js';
 import { getAvailability } from './availability.js';
 import { ordersRouter } from './routes/orders.js';
@@ -23,6 +25,19 @@ export function createApp(db, { excel } = {}) {
   app.get('/api/health', (_req, res) => {
     const { ok } = db.prepare('SELECT 1 AS ok').get();
     res.json({ status: 'ok', db: ok === 1, time: new Date().toISOString() });
+  });
+
+  // Public shop details for the app (header, footer, contact page, WhatsApp/Call buttons)
+  app.get('/api/shop', (_req, res) => {
+    const s = getSettings(db);
+    const { name, short_name, owner, address, phone, whatsapp, email, logo } = shop.shop;
+    res.json({
+      name, short_name, owner, address, phone, whatsapp, email, logo,
+      currency_symbol: shop.locale.currency_symbol,
+      language: shop.locale.language,
+      occasions: shop.occasions,
+      hours: { open_time: s.open_time, close_time: s.close_time, open_days: s.open_days },
+    });
   });
 
   app.get('/api/menu', (_req, res) => res.json(getPublicMenu(db)));

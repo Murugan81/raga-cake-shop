@@ -1,8 +1,7 @@
 // Server-side validation of a customer's booking form. Never trusts prices or
 // totals from the browser: only the customer's choices are read here.
-
-const OCCASIONS = ['BIRTHDAY', 'WEDDING', 'OTHER'];
-const TYPES = ['REGULAR', 'SIGNATURE', 'CUSTOM'];
+import { shop } from '../config.js';
+import { CUSTOM_TYPE } from '../shop-config.js';
 
 // Trim, drop control characters (keep newlines in long text), cap length.
 function text(v, max, { multiline = false } = {}) {
@@ -28,9 +27,10 @@ const toNumber = (v) => (v === '' || v === null || v === undefined ? NaN : Numbe
 
 /**
  * Returns { value, errors }. `errors` maps field name -> message (empty when valid).
- * Slot timing, weight rules and cake existence are checked later against the DB.
+ * Cake type, slot timing, weight rules and cake existence are checked later against the DB/settings.
+ * `occasions` = config occasions; `maxFlavours` = settings.custom_cake.max_flavours.
  */
-export function validateOrderInput(body) {
+export function validateOrderInput(body, { occasions = shop.occasions, maxFlavours = 6 } = {}) {
   const errors = {};
   const b = body && typeof body === 'object' ? body : {};
   const v = {};
@@ -41,22 +41,23 @@ export function validateOrderInput(body) {
   };
 
   v.occasion = String(b.occasion ?? '').toUpperCase();
-  if (!OCCASIONS.includes(v.occasion)) errors.occasion = 'Choose an occasion';
+  const occasion = occasions.find((o) => o.code === v.occasion);
+  if (!occasion) errors.occasion = 'Choose an occasion';
   v.occasion_other = null;
-  if (v.occasion === 'OTHER') v.occasion_other = need('occasion_other', text(b.occasion_other, 60), 'Tell us the occasion');
+  if (occasion?.needs_text) v.occasion_other = need('occasion_other', text(b.occasion_other, 60), 'Tell us the occasion');
 
   v.cake_type = String(b.cake_type ?? '').toUpperCase();
-  if (!TYPES.includes(v.cake_type)) errors.cake_type = 'Choose a cake type';
-  v.cake_id = v.cake_type === 'CUSTOM' ? null : toNumber(b.cake_id);
-  if (v.cake_type !== 'CUSTOM' && !Number.isInteger(v.cake_id)) errors.cake_id = 'Choose a cake';
+  if (!/^[A-Z][A-Z0-9_]{1,19}$/.test(v.cake_type)) errors.cake_type = 'Choose a cake type';
+  v.cake_id = v.cake_type === CUSTOM_TYPE ? null : toNumber(b.cake_id);
+  if (v.cake_type !== CUSTOM_TYPE && !Number.isInteger(v.cake_id)) errors.cake_id = 'Choose a cake';
   v.weight_kg = toNumber(b.weight_kg);
   if (!Number.isFinite(v.weight_kg)) errors.weight_kg = 'Choose a weight';
 
   v.custom = null;
-  if (v.cake_type === 'CUSTOM') {
+  if (v.cake_type === CUSTOM_TYPE) {
     const c = b.custom && typeof b.custom === 'object' ? b.custom : {};
     const ids = Array.isArray(c.flavour_ids) ? c.flavour_ids.map(Number) : [];
-    if (!ids.length || ids.length > 6 || !ids.every(Number.isInteger)) errors['custom.flavour_ids'] = 'Choose 1 to 6 flavours';
+    if (!ids.length || ids.length > maxFlavours || !ids.every(Number.isInteger)) errors['custom.flavour_ids'] = `Choose 1 to ${maxFlavours} flavours`;
     const tiers = toNumber(c.tiers ?? 1);
     if (![1, 2, 3].includes(tiers)) errors['custom.tiers'] = 'Tiers must be 1, 2 or 3';
     const set = (k, val) => { if (val === null) errors[`custom.${k}`] = 'Too long or invalid'; return val; };
