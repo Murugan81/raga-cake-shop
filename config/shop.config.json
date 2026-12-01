@@ -1,8 +1,8 @@
 {
   "_readme": "All shop-specific details live here. Business rules in 'settings' are copied into the database on first run; after that the admin panel owns them. See CLAUDE.md section 13 for setting up a new shop.",
   "shop": {
-    "name": "RAGA CAKE Shop",
-    "short_name": "RAGA CAKE",
+    "name": "RAGA AURA CAKE",
+    "short_name": "RAGA AURA CAKE",
     "owner": "Eswari",
     "address": "6/60HA, Lakshmi Nagar Main Street, Madurai – 626 001",
     "phone": "+91 95666 12707",
@@ -13,7 +13,7 @@
   },
   "payment": {
     "upi_id": "",
-    "upi_name": "Raga Cake"
+    "upi_name": "Raga Aura Cake"
   },
   "locale": {
     "currency": "INR",
