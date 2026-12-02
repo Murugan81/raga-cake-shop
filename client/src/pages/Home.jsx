@@ -4,9 +4,24 @@ import { Icon, WhatsAppIcon } from '../components/Icon.jsx';
 import { telHref, whatsappHref } from '../components/ChatButtons.jsx';
 import { SpinningCake } from '../components/SpinningCake.jsx';
 import { hoursText, openDaysText } from '../lib/format.js';
+import { NEW, READY, newArrivals, readyToday } from '../lib/sections.js';
 
-// Ice-cream colours for the cards, in turn
-const TONES = ['bg-strawberry', 'bg-pista', 'bg-blueberry', 'bg-mango', 'bg-vanilla'];
+// Ice-cream colours for the boxes, in turn (classes in index.css)
+const TILES = ['tile-strawberry', 'tile-pista', 'tile-blueberry', 'tile-mango'];
+const ICONS = ['🎂', '⭐', '🍰', '🧁'];
+
+/** A colourful box that lifts, shines and squeezes when touched. */
+function Tile({ to, tone, icon, title, sub, index, className = '', children }) {
+  return (
+    <Link to={to} onTouchStart={() => {}} /* lets iPhones show the :active squeeze */
+      className={`tile ${tone} block rounded-2xl p-4 shadow-sm ring-1 ring-white/60 ${className}`} style={{ animationDelay: `${index * 0.08}s` }}>
+      <span className="tile-icon mb-1 block text-3xl" aria-hidden="true">{icon}</span>
+      <span className="block text-base font-extrabold">{title}</span>
+      <span className="text-sm font-semibold text-ink/70">{sub}</span>
+      {children}
+    </Link>
+  );
+}
 
 /**
  * Shop name, letter by letter, with a shimmer. One block per line (config shop.welcome_lines);
@@ -34,6 +49,9 @@ function AnimatedName({ lines }) {
 /** Welcome screen (CLAUDE.md section 5.1). */
 export default function Home() {
   const { shop, menu } = useShopData();
+  const k = menu.cake_types.length; // boxes before Customize
+  const fresh = newArrivals(menu.cakes).length;
+  const ready = readyToday(menu.cakes).length;
   return (
     <div className="space-y-6 p-4">
       <section className="rounded-3xl bg-white/70 p-5 shadow ring-1 ring-white backdrop-blur">
@@ -56,15 +74,18 @@ export default function Home() {
         <h2 id="types-title" className="mb-3 text-lg font-extrabold text-brand-dark">Our cakes</h2>
         <div className="grid grid-cols-2 gap-3">
           {menu.cake_types.map((t, i) => (
-            <Link key={t.code} to={`/menu?type=${t.code}`} className={`rounded-2xl p-4 shadow-sm ring-1 ring-ink/10 ${TONES[i % TONES.length]}`}>
-              <span className="block font-bold">{t.label}</span>
-              <span className="text-sm font-medium text-ink/70">{t.weights.length} sizes</span>
-            </Link>
+            <Tile key={t.code} index={i} to={`/menu?type=${t.code}`} tone={TILES[i % TILES.length]} icon={ICONS[i % ICONS.length]}
+              title={t.label} sub={`${t.weights.length} sizes`} />
           ))}
-          <Link to="/menu?type=CUSTOM" className={`rounded-2xl p-4 shadow-sm ring-1 ring-ink/10 ${TONES[menu.cake_types.length % TONES.length]}`}>
-            <span className="block font-bold">{menu.custom.label}</span>
-            <span className="text-sm font-medium text-ink/70">Your own design</span>
-          </Link>
+          <Tile index={k} to="/menu?type=CUSTOM" tone="tile-blueberry" icon="🎨" title={menu.custom.label} sub="Your own design" />
+          <Tile index={k + 1} to={`/menu?type=${NEW}`} tone="tile-mango" icon="✨" title="New arrivals"
+            sub={fresh ? `${fresh} new cake${fresh === 1 ? '' : 's'}` : 'Coming soon'} />
+          {/* last box: centred when the row would be half empty */}
+          <Tile index={k + 2} to={`/menu?type=${READY}`} tone="tile-ready" icon="🎉" title="Today ready cakes"
+            sub={ready ? `${ready} cake${ready === 1 ? '' : 's'} ready now` : 'Book ahead today'}
+            className={(k + 3) % 2 ? 'col-span-2 w-[calc(50%-0.375rem)] justify-self-center' : ''}>
+            {ready > 0 && <span className="tile-live absolute right-3 top-3 h-3 w-3 rounded-full bg-green-600" aria-hidden="true" />}
+          </Tile>
         </div>
       </section>
 

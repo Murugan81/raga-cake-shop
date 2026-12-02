@@ -20,7 +20,7 @@ export function getPublicMenu(db, now = new Date()) {
   const s = getSettings(db);
   const cakes = db
     .prepare(
-      `SELECT id, name, type, description, included, eggless, photo, photo_is_stock
+      `SELECT id, name, type, description, included, eggless, is_new, photo, photo_is_stock
        FROM cakes WHERE active = 1 ORDER BY sort_order, name`
     )
     .all()
@@ -32,7 +32,7 @@ export function getPublicMenu(db, now = new Date()) {
     )
     .all();
 
-  const byCake = new Map(cakes.map((c) => [c.id, { ...c, eggless: !!c.eggless, photo_is_stock: !!c.photo_is_stock, prices: [] }]));
+  const byCake = new Map(cakes.map((c) => [c.id, { ...c, eggless: !!c.eggless, is_new: !!c.is_new, photo_is_stock: !!c.photo_is_stock, prices: [] }]));
   for (const p of prices) {
     const cake = byCake.get(p.cake_id);
     if (!cake || !s.cake_types[cake.type].weights.includes(p.weight_kg)) continue; // only currently allowed weights

@@ -73,6 +73,8 @@ describe('menu manager', () => {
     expect(within(rv).getByText(/Needs a price for 1½ kg/)).toBeTruthy();
     await user.click(within(rv).getByRole('switch', { name: 'Red Velvet on the menu' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/api/admin/cakes/8' && c.body?.active === false)).toBe(true));
+    await user.click(within(rv).getByRole('switch', { name: 'Red Velvet is a new arrival' }));
+    await waitFor(() => expect(calls.some((c) => c.path === '/api/admin/cakes/8' && c.body?.is_new === true)).toBe(true));
   });
 
   test("set today's stock for a limited-stock weight", async () => {

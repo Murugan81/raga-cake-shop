@@ -58,6 +58,17 @@ describe('menu manager', () => {
     assert.equal(getPublicMenu(db).cakes.find((c) => c.id === vid).prices.find((p) => p.weight_kg === 1).price, 850);
   });
 
+  test('"New arrival" switch: shown on the customer menu', async () => {
+    const bf = id('Black Forest');
+    assert.equal(getPublicMenu(db).cakes.find((c) => c.id === bf).is_new, false);
+    const r = await call('PATCH', `/api/admin/cakes/${bf}`, { is_new: true });
+    assert.equal(r.body.is_new, true);
+    assert.equal(getPublicMenu(db).cakes.find((c) => c.id === bf).is_new, true);
+    assert.equal((await call('PATCH', `/api/admin/cakes/${bf}`, { is_new: 'yes' })).status, 400);
+    await call('PATCH', `/api/admin/cakes/${bf}`, { is_new: false });
+    assert.equal(getPublicMenu(db).cakes.find((c) => c.id === bf).is_new, false);
+  });
+
   test('bad edits are refused with field messages', async () => {
     const bf = id('Black Forest');
     for (const [b, field] of [[{ prices: { 1.5: 700 } }, 'prices.1.5'], [{ prices: { 1: -5 } }, 'prices.1'], [{ name: 'x' }, 'name'],

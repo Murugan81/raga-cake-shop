@@ -80,6 +80,11 @@ function CakeRow({ cake: c, type, onSaved }) {
             onChange={(e) => save(() => run(() => adminApi.updateCake(c.id, { active: e.target.checked })), null).then((ok) => ok && onSaved())} />
           {c.active ? 'On' : 'Off'}
         </label>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" role="switch" className="h-5 w-5 accent-brand" checked={!!c.is_new} aria-label={`${c.name} is a new arrival`}
+            onChange={(e) => save(() => run(() => adminApi.updateCake(c.id, { is_new: e.target.checked })), null).then((ok) => ok && onSaved())} />
+          New
+        </label>
       </div>
 
       <div className="grid grid-cols-3 gap-2">

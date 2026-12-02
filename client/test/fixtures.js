@@ -15,7 +15,8 @@ export const menu = {
     cake(1, 'Black Forest', 'REGULAR', [
       { weight_kg: 0.5, price: 450, ready: 'IN_SHOP' }, { weight_kg: 1, price: 900, ready: 'IN_SHOP' }, { weight_kg: 2, price: 1800, ready: 'LONG_PREP' }]),
     cake(2, 'Vanilla', 'REGULAR', [{ weight_kg: 0.5, price: 400, ready: 'IN_SHOP' }], { eggless: true }),
-    cake(3, 'Pineapple', 'REGULAR', [{ weight_kg: 0.5, price: 400, ready: 'IN_SHOP' }]),
+    cake(3, 'Pineapple', 'REGULAR', [{ weight_kg: 0.5, price: 400, ready: 'IN_SHOP' }], { is_new: true }),
+    cake(9, 'Wine Cake', 'SIGNATURE', [{ weight_kg: 1, price: 1500, ready: 'LONG_PREP' }]),
     cake(8, 'Red Velvet', 'SIGNATURE', [{ weight_kg: 0.5, price: 650, ready: 'IN_SHOP', in_shop_stock: 2 }, { weight_kg: 1, price: 1300, ready: 'LONG_PREP' }]),
   ],
   custom: { label: 'Customize Cake', price_per_kg: 800, min_kg: 1, max_kg: 10, step_kg: 0.5, max_flavours: 6, max_photos: 3, max_photo_mb: 5 },

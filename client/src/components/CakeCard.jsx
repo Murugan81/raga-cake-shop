@@ -15,6 +15,7 @@ export function CakeCard({ cake, timing, money, onTap, tone = 0 }) {
       <CakeImage src={cake.photo} name={cake.name} />
       <div className="flex flex-1 flex-col gap-1 p-3">
         <h3 className="font-extrabold leading-tight">{cake.name}</h3>
+        {cake.is_new && <span className="w-fit rounded-full bg-brand px-2 text-[11px] font-black tracking-wide text-white">NEW</span>}
         {cake.eggless && <span className="w-fit rounded-full bg-green-100 px-2 text-[11px] font-semibold text-green-800">Eggless</span>}
         <ul className="mt-1 space-y-1 text-sm">
           {cake.prices.map((p) => (

@@ -30,6 +30,28 @@ describe('home', () => {
     expect(await screen.findByRole('link', { name: /Any doubt\? Chat with us/ })).toBeTruthy();
   });
 
+  test('cake boxes: types, customize, new arrivals, today ready (centred last box)', async () => {
+    renderApp();
+    const box = async (name) => (await screen.findByRole('link', { name }));
+    expect((await box(/Regular Cakes/)).getAttribute('href')).toBe('/menu?type=REGULAR');
+    expect((await box(/New arrivals.*1 new cake/)).getAttribute('href')).toBe('/menu?type=new');
+    const ready = await box(/Today ready cakes.*4 cakes ready now/);
+    expect(ready.getAttribute('href')).toBe('/menu?type=ready');
+    expect(ready.className).toMatch(/col-span-2/); // 5 boxes -> last one in the centre
+    expect(ready.className).toMatch(/tile/);
+  });
+
+  test('menu: New arrivals and Ready today sections', async () => {
+    renderApp('/menu?type=new');
+    expect(await screen.findByRole('tab', { name: 'New arrivals', selected: true })).toBeTruthy();
+    const panel = () => screen.getByRole('tabpanel');
+    expect(within(panel()).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Pineapple']);
+    expect(within(panel()).getByText('NEW')).toBeTruthy();
+    await userEvent.click(screen.getByRole('tab', { name: 'Ready today' }));
+    expect(within(panel()).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Black Forest', 'Vanilla', 'Pineapple', 'Red Velvet']);
+    expect(within(panel()).getByText(/Ready in the shop now/)).toBeTruthy();
+  });
+
   test('welcome_lines from the config: one animated line each', async () => {
     const { shop } = await import('./fixtures.js');
     renderApp('/', mockApi({ '/api/shop': { ...shop, welcome_lines: ['TOP', 'BAKE HOUSE'] } }));

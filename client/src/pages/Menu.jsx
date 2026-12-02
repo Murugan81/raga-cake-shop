@@ -5,6 +5,7 @@ import { CakeCard } from '../components/CakeCard.jsx';
 import { CakeDetailSheet } from '../components/CakeDetailSheet.jsx';
 import { useGridKeys } from '../hooks/useGridKeys.js';
 import { durationText } from '../lib/format.js';
+import { NEW, READY, newArrivals, readyToday } from '../lib/sections.js';
 
 const CUSTOM = 'CUSTOM';
 
@@ -12,7 +13,8 @@ const CUSTOM = 'CUSTOM';
 export default function Menu() {
   const { menu, money, armMusic } = useShopData();
   const [params, setParams] = useSearchParams();
-  const types = [...menu.cake_types.map((t) => ({ code: t.code, label: t.label })), { code: CUSTOM, label: menu.custom.label }];
+  const types = [...menu.cake_types.map((t) => ({ code: t.code, label: t.label })), { code: CUSTOM, label: menu.custom.label },
+    { code: NEW, label: 'New arrivals' }, { code: READY, label: 'Ready today' }];
   const active = types.some((t) => t.code === params.get('type')) ? params.get('type') : types[0].code;
   const [open, setOpen] = useState(null);
   const grid = useRef(null);
@@ -33,7 +35,9 @@ export default function Menu() {
     setOpen(cake);
   };
 
-  const cakes = menu.cakes.filter((c) => c.type === active);
+  const cakes = active === NEW ? newArrivals(menu.cakes) : active === READY ? readyToday(menu.cakes) : menu.cakes.filter((c) => c.type === active);
+  const empty = { [NEW]: 'New cakes are coming soon. Have a look at our other cakes.', [READY]: 'No cakes are ready in the shop right now. Book ahead and we will bake it for you.' }[active]
+    ?? 'No cakes in this section right now.';
   const typeLabel = types.find((t) => t.code === active).label;
 
   return (
@@ -71,15 +75,20 @@ export default function Menu() {
             </Link>
           </section>
         ) : (
+          <>
+          {active === READY && cakes.length > 0 && (
+            <p className="mb-3 rounded-2xl bg-pista px-3 py-2 text-sm font-semibold text-green-900">Ready in the shop now: the sizes marked "In shop" can be picked up in about {durationText(menu.timing.in_shop_ready_minutes)}.</p>
+          )}
           <div ref={grid} className="grid grid-cols-2 gap-3">
             {cakes.map((c, i) => <CakeCard key={c.id} tone={i} cake={c} timing={menu.timing} money={money} onTap={tap} />)}
-            {!cakes.length && <p className="col-span-2 text-center text-ink/60">No cakes in this section right now.</p>}
+            {!cakes.length && <p className="col-span-2 rounded-2xl bg-white/70 p-4 text-center font-medium text-ink/70">{empty}</p>}
           </div>
+          </>
         )}
       </div>
       <p className="mt-4 hidden text-center text-xs text-ink/50 md:block">Tip: use the arrow keys to move between cakes, Enter to open.</p>
 
-      {open && <CakeDetailSheet cake={open} typeLabel={typeLabel} timing={menu.timing} money={money} onClose={() => setOpen(null)} />}
+      {open && <CakeDetailSheet cake={open} typeLabel={menu.cake_types.find((t) => t.code === open.type)?.label ?? typeLabel} timing={menu.timing} money={money} onClose={() => setOpen(null)} />}
     </div>
   );
 }

@@ -54,7 +54,53 @@ body {
   animation: sprinkle-fall linear infinite;
 }
 
+/* ---- Welcome screen: colourful boxes that react to touch ---- */
+.tile-strawberry { background: linear-gradient(135deg, var(--color-strawberry), color-mix(in srgb, var(--color-strawberry) 55%, #f06292)); }
+.tile-pista      { background: linear-gradient(135deg, var(--color-pista), color-mix(in srgb, var(--color-pista) 55%, #66bb6a)); }
+.tile-blueberry  { background: linear-gradient(135deg, var(--color-blueberry), color-mix(in srgb, var(--color-blueberry) 55%, #9575cd)); }
+.tile-mango      { background: linear-gradient(135deg, var(--color-mango), color-mix(in srgb, var(--color-mango) 55%, #ffa726)); }
+.tile-ready      { background: linear-gradient(135deg, var(--color-pista), var(--color-mango) 60%, color-mix(in srgb, var(--color-strawberry) 60%, #f06292)); }
+
+@keyframes tile-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tile-wiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  30% { transform: rotate(-12deg) scale(1.2); }
+  60% { transform: rotate(10deg) scale(1.15); }
+}
+@keyframes tile-live {
+  0% { box-shadow: 0 0 0 0 rgb(22 163 74 / 0.6); }
+  100% { box-shadow: 0 0 0 10px rgb(22 163 74 / 0); }
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  animation: tile-in 0.5s ease-out both;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a shine that sweeps across on hover / touch */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.65) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.tile:hover, .tile:focus-visible { transform: translateY(-4px); box-shadow: 0 10px 22px -8px rgb(0 0 0 / 0.25); }
+.tile:hover::after, .tile:focus-visible::after, .tile:active::after { transform: translateX(120%); }
+.tile:active { transform: scale(0.94); transition-duration: 0.08s; }
+.tile:hover .tile-icon, .tile:active .tile-icon, .tile:focus-visible .tile-icon { animation: tile-wiggle 0.6s ease; }
+.tile-icon { transform-origin: 30% 70%; }
+.tile-live { animation: tile-live 1.4s ease-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .tile, .tile-live, .tile:hover .tile-icon, .tile:active .tile-icon { animation: none; }
+  .tile, .tile::after { transition: none; }
   .shop-title-letter { animation: none; opacity: 1; }
   .sprinkle { animation: none; }
   .sprinkle { display: none; }

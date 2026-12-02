@@ -25,6 +25,7 @@ export function adminMenu(db, now = new Date()) {
       ...c,
       eggless: !!c.eggless,
       active: !!c.active,
+      is_new: !!c.is_new,
       photo_is_stock: !!c.photo_is_stock,
       prices: Object.fromEntries(prices.filter((p) => p.cake_id === c.id).map((p) => [p.weight_kg, p.price])),
       // weights of the cake's type that have no price yet (e.g. after adding a weight in settings)
@@ -46,7 +47,7 @@ function cleanFields(body, s, { creating, type }) {
     if (v === null || (required && v.length < 2)) errors[k] = required ? `2–${max} characters` : `Up to ${max} characters`;
     else out[k] = v;
   }
-  for (const k of ['eggless', 'active']) {
+  for (const k of ['eggless', 'active', 'is_new']) {
     if (k in body) {
       if (typeof body[k] !== 'boolean') errors[k] = 'true or false';
       else out[k] = body[k] ? 1 : 0;
@@ -100,7 +101,7 @@ export function updateCake(db, id, body = {}) {
     const cake = Number.isInteger(id) ? db.prepare('SELECT * FROM cakes WHERE id = ?').get(id) : null;
     if (!cake) throw new OrderError('Cake not found', {}, {}, 404);
     if ('type' in body && body.type !== cake.type) throw bad('The cake type cannot be changed. Add a new cake instead.', { type: 'Cannot change' });
-    const allowed = ['name', 'description', 'included', 'eggless', 'active', 'sort_order', 'prices', 'type'];
+    const allowed = ['name', 'description', 'included', 'eggless', 'active', 'is_new', 'sort_order', 'prices', 'type'];
     const unknown = Object.keys(body).filter((k) => !allowed.includes(k));
     if (unknown.length) throw bad(`These cannot be changed here: ${unknown.join(', ')}`);
     const { fields, prices } = cleanFields(body, s, { creating: false, type: cake.type });

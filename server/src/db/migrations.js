@@ -142,6 +142,10 @@ export const migrations = [
   ALTER TABLE orders ADD COLUMN receipt_viewed_at   TEXT;  -- customer opened the receipt link
   ALTER TABLE orders ADD COLUMN receipt_received_at TEXT;  -- shop marked "customer received it"
   `,
+
+  /* 5: "New arrival" flag, set in Admin -> Menu (welcome-screen box + menu section) */ `
+  ALTER TABLE cakes ADD COLUMN is_new INTEGER NOT NULL DEFAULT 0 CHECK (is_new IN (0,1));
+  `,
 ];
 
 export function migrate(db) {
