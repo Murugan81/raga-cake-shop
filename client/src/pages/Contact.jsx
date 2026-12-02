@@ -2,6 +2,7 @@ import { useShopData } from '../context/ShopData.jsx';
 import { Icon, WhatsAppIcon } from '../components/Icon.jsx';
 import { telHref, whatsappHref } from '../components/ChatButtons.jsx';
 import { hoursText, openDaysText } from '../lib/format.js';
+import { ShareShop } from '../components/ShareShop.jsx';
 
 export default function Contact() {
   const { shop } = useShopData();
@@ -24,6 +25,7 @@ export default function Contact() {
         <WhatsAppIcon /> <span><span className="block font-semibold">WhatsApp</span>Chat with us</span>
       </a>
       {shop.email && <a className={row} href={`mailto:${shop.email}`}><Icon name="info" /> {shop.email}</a>}
+      <div className="pt-3"><ShareShop name={shop.name} /></div>
     </div>
   );
 }

@@ -290,6 +290,7 @@ At the start of **every** new session, before any work, ask:
     - remove RAGA-specific media and their `MEDIA_CREDITS.md` / `config/media.json` entries
     - reset the serial counter (a fresh database does this)
     - new admin password and new `JWT_SECRET`
+  - Make the new shop's QR poster: `node tools/qr/make-poster.mjs` (replaces `marketing/shop-qr-poster.png` and `marketing/shop-qr.png`).
   - Search the whole project for `RAGA`, `Eswari`, `9566612707`, `Lakshmi Nagar`, `ragacake` and confirm **zero results** remain (except this rule text).
   - Commit as **"Setup for <new shop name>"** and tell the owner the next steps (new GitHub repo, Coolify project, DNS).
 

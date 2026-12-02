@@ -190,3 +190,15 @@ describe('FAQ and contact use the shop settings', () => {
     expect(screen.getByRole('link', { name: /Address/ }).getAttribute('href')).toContain('google.com/maps/search');
   });
 });
+
+describe('contact page: share the shop', () => {
+  test('QR code of the website, download, and a WhatsApp share link', async () => {
+    renderApp('/contact');
+    const card = within((await screen.findByRole('heading', { name: 'Share our shop' })).parentElement);
+    const img = await card.findByAltText(`QR code for ${window.location.origin}`);
+    expect(img.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
+    expect(card.getByRole('link', { name: 'Download QR' }).getAttribute('download')).toBe('shop-qr.png');
+    expect(card.getByRole('link', { name: /Send link on WhatsApp/ }).getAttribute('href'))
+      .toBe(`https://wa.me/?text=${encodeURIComponent(`Order cakes from Test Cake Studio: ${window.location.origin}`)}`);
+  });
+});
