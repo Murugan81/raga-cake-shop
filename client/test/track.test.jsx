@@ -107,7 +107,8 @@ describe('track / change order', () => {
     expect(screen.getByText('Nothing has changed yet')).toBeTruthy();
     await user.selectOptions(screen.getByLabelText('Cake'), '3'); // Pineapple, only ½ kg -> weight follows
     expect(screen.getByLabelText('Weight').value).toBe('0.5');
-    await user.click(await screen.findByRole('button', { name: '7:30 PM' }));
+    await user.click(await screen.findByRole('button', { name: 'Delivery time: 6:00 PM' })); // time box -> clock (PM)
+    await user.click(screen.getByRole('button', { name: '7 PM' }));                            // only 7:30 that hour
     await user.click(screen.getByRole('button', { name: 'Send change request' }));
     expect(await screen.findByText('Sent!')).toBeTruthy();
     expect(JSON.parse(calls.find((c) => c.path === '/api/track/request').body).changes)

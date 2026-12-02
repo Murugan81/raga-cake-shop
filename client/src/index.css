@@ -198,7 +198,15 @@ body {
 .choice-big:nth-child(2) .choice-icon { animation-delay: -1s; }
 .choice-big:nth-child(3) .choice-icon { animation-delay: -2s; }
 
+/* date / time picker panels */
+@keyframes picker-pop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.picker-pop { animation: picker-pop 0.25s ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
+  .picker-pop { animation: none; }
   .choice, .choice-on, .choice-big .choice-icon { animation: none; }
   .card3d, .menu-title, .sheet-backdrop, .sheet-cinema, .sheet-kenburns { animation: none; }
   .card3d { transform: none; transition: none; }

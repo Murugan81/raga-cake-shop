@@ -45,8 +45,11 @@ const stepIs = async (title) => expect(await screen.findByText(new RegExp(`^Step
 async function fillDetails(user, { delivery } = {}) {
   await stepIs('Details');
   expect(await screen.findByText(/Earliest:/)).toBeTruthy();
-  await user.click(screen.getByRole('button', { name: 'Wed, 2 Dec 2026' }));
-  await user.click(screen.getByRole('button', { name: '6:00 PM' }));
+  await user.click(screen.getByRole('button', { name: /^Delivery date/ }));   // date box -> calendar
+  await user.click(screen.getByRole('button', { name: 'Wed, 2 Dec 2026' }));  // -> clock opens by itself
+  await user.click(screen.getByRole('button', { name: 'PM' }));
+  await user.click(screen.getByRole('button', { name: '6 PM' }));             // only 6:00 PM that hour -> chosen
+  expect(screen.getByRole('button', { name: 'Delivery time: 6:00 PM' })).toBeTruthy();
   await user.type(screen.getByLabelText('Your name'), 'Priya');
   await user.type(screen.getByLabelText('Mobile number'), '98765 43210');
   if (delivery) {
@@ -204,6 +207,43 @@ describe('booking flow', () => {
     await stepIs('Occasion');
     await user.click(screen.getByRole('button', { name: 'Birthday' }));
     await stepIs('Cake type');
+  });
+
+  test('date and time boxes: calendar only offers open days, clock only open hours, both can be typed', async () => {
+    server();
+    const user = userEvent.setup();
+    open('/order?cake=1');
+    await user.click(await screen.findByRole('button', { name: 'Birthday' }));
+    await user.click(await screen.findByRole('button', { name: /1 kg/ }));
+    await stepIs('Details');
+    expect(screen.getByRole('button', { name: 'Delivery time: not chosen' }).disabled).toBe(true); // date first
+    await user.click(await screen.findByRole('button', { name: 'Delivery date: not chosen' }));
+    expect(screen.getByText('December 2026')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Thu, 3 Dec 2026' }).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: 'Fri, 4 Dec 2026' }).disabled).toBe(true);   // no free slots
+    expect(screen.getByRole('button', { name: 'Previous month' }).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Next month' }).disabled).toBe(true);        // all open days are in December
+
+    const typedDate = screen.getByLabelText('Or type a date');
+    await user.type(typedDate, '2026-12-04');
+    expect(screen.getByText(/Not available\. Choose a day from/)).toBeTruthy();
+    await user.clear(typedDate);
+    await user.type(typedDate, '2026-12-02');
+    expect(screen.getByRole('button', { name: 'Delivery date: Wed, 2 Dec 2026' })).toBeTruthy();
+
+    // clock: 10 AM has two times -> choose the minutes
+    expect(screen.getByRole('button', { name: '9 AM' }).disabled).toBe(true);
+    await user.click(screen.getByRole('button', { name: '10 AM' }));
+    await user.click(screen.getByRole('button', { name: '10:30 AM' }));
+    expect(screen.getByRole('button', { name: 'Delivery time: 10:30 AM' })).toBeTruthy();
+    // typing a time
+    await user.click(screen.getByRole('button', { name: 'Delivery time: 10:30 AM' }));
+    const typedTime = screen.getByLabelText('Or type a time');
+    await user.type(typedTime, '11:00');
+    expect(screen.getByText(/Not available\. Choose from 10:00 AM to 6:00 PM/)).toBeTruthy();
+    await user.clear(typedTime);
+    await user.type(typedTime, '18:00');
+    expect(screen.getByRole('button', { name: 'Delivery time: 6:00 PM' })).toBeTruthy();
   });
 
   test('the nav bar Back button goes to the previous step', async () => {
