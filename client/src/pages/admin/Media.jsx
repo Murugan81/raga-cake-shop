@@ -13,7 +13,8 @@ export default function Media() {
   const { reload, menu } = useShopData();
   const [data, setData] = useState(null);
   const [msg, setMsg] = useState(null);
-  const load = () => run(() => adminApi.media()).then(setData).catch(() => {});
+  const [videoTitle, setVideoTitle] = useState('');
+  const load = () => run(() => adminApi.media()).then((d) => { setData(d); setVideoTitle(d.video?.title ?? ''); }).catch(() => {});
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** run an upload/remove, refresh this page and the customer app */
@@ -39,6 +40,25 @@ export default function Media() {
         <a href="/api/admin/media/credits.md" className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-ink/20">Download credits list</a>
       </div>
       {msg && <p role={msg.ok ? 'status' : 'alert'} className={`rounded-xl p-3 font-medium ${msg.ok ? 'bg-green-50 text-green-900' : 'bg-red-50 text-red-800'}`}>{msg.text}</p>}
+
+      <section aria-labelledby="video-title" className="space-y-3">
+        <h2 id="video-title" className="text-lg font-bold">Welcome video</h2>
+        <p className="text-sm text-ink/70">Shown on the first page, under the cake. It plays silently by itself; customers tap once to hear it. Use MP4 from your phone camera, up to {data.max_video_mb} MB (about 30–60 seconds).</p>
+        <div className="max-w-md space-y-2 overflow-hidden rounded-2xl bg-white p-2 ring-1 ring-ink/10">
+          {data.video
+            ? <video src={data.video.src} controls playsInline preload="metadata" aria-label="Current welcome video" className="w-full rounded-xl bg-black" />
+            : <p className="p-4 text-center text-ink/60">No video yet.</p>}
+          <label className="block text-sm font-semibold">Title shown above the video (optional)
+            <input className={inputCls()} maxLength={100} placeholder="A warm welcome" value={videoTitle} onChange={(e) => setVideoTitle(e.target.value)} />
+          </label>
+          <FilePick label="Choose a welcome video" text={data.video ? 'Replace video' : 'Upload video'} accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+            onPick={(f) => act(() => adminApi.setVideo(f, { title: videoTitle }), 'Video saved. It is now on the first page.')} />
+          {data.video && (
+            <button type="button" className="w-full rounded-full py-1.5 text-sm font-semibold text-red-700 ring-1 ring-red-300"
+              onClick={() => act(() => adminApi.removeVideo(), 'Video removed.')}>Remove video</button>
+          )}
+        </div>
+      </section>
 
       <section aria-labelledby="photos-title" className="space-y-3">
         <h2 id="photos-title" className="text-lg font-bold">Cake pictures</h2>

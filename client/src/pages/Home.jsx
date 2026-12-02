@@ -3,6 +3,7 @@ import { useShopData } from '../context/ShopData.jsx';
 import { Icon, WhatsAppIcon } from '../components/Icon.jsx';
 import { telHref, whatsappHref } from '../components/ChatButtons.jsx';
 import { SpinningCake } from '../components/SpinningCake.jsx';
+import { WelcomeVideo } from '../components/WelcomeVideo.jsx';
 import { hoursText, openDaysText } from '../lib/format.js';
 import { NEW, READY, newArrivals, readyToday } from '../lib/sections.js';
 
@@ -64,6 +65,8 @@ export default function Home() {
           {openDaysText(shop.hours.open_days)} · {hoursText(shop.hours)}
         </p>
       </section>
+
+      {shop.video && <WelcomeVideo video={shop.video} />}
 
       <Link to="/order" className="block rounded-2xl bg-brand p-5 text-center text-white shadow-md">
         <span className="block text-xl font-extrabold">Order a cake</span>

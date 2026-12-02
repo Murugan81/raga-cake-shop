@@ -64,6 +64,8 @@ export const adminApi = {
   replaceCustomHero: (file, fields) => upload('/api/admin/media/custom-hero', file, fields),
   addMusic: (file, fields) => upload('/api/admin/media/music', file, fields),
   removeMusic: (id) => call('DELETE', `/api/admin/media/music/${id}`),
+  setVideo: (file, fields) => upload('/api/admin/media/video', file, fields),
+  removeVideo: () => call('DELETE', '/api/admin/media/video'),
   requests: (status = 'PENDING') => call('GET', `/api/admin/change-requests?status=${enc(status)}`),
   approve: (id, body) => call('POST', `/api/admin/change-requests/${id}/approve`, body),
   reject: (id, body) => call('POST', `/api/admin/change-requests/${id}/reject`, body),

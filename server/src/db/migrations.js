@@ -153,6 +153,24 @@ export const migrations = [
     added_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   );
   `,
+
+  /* 7: media_files may also hold the welcome-screen VIDEO (SQLite can't change a CHECK: copy the table) */ `
+  CREATE TABLE media_files_new (
+    id          INTEGER PRIMARY KEY,
+    kind        TEXT NOT NULL CHECK (kind IN ('IMAGE','MUSIC','VIDEO')),
+    slot        TEXT,
+    file        TEXT NOT NULL,
+    title       TEXT NOT NULL DEFAULT '',
+    source      TEXT NOT NULL DEFAULT '',
+    licence     TEXT NOT NULL DEFAULT '',
+    active      INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+  INSERT INTO media_files_new SELECT id, kind, slot, file, title, source, licence, active, created_at FROM media_files;
+  DROP TABLE media_files;
+  ALTER TABLE media_files_new RENAME TO media_files;
+  CREATE INDEX idx_media_slot ON media_files(slot);
+  `,
 ];
 
 export function migrate(db) {

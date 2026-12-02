@@ -14,6 +14,14 @@ export const MEDIA_DIR = path.join(config.dataDir, 'media');
 const UPLOADS = path.join(MEDIA_DIR, 'uploads');
 export const MAX_IMAGE_MB = 5;
 export const MAX_MUSIC_MB = 6;
+export const MAX_VIDEO_MB = 40;
+
+/** MP4 / MOV (an 'ftyp' box at byte 4) or WebM (EBML header). Returns the file extension or null. */
+export function sniffVideo(buf) {
+  if (buf.length >= 12 && buf.toString('latin1', 4, 8) === 'ftyp') return buf.toString('latin1', 8, 10) === 'qt' ? 'mov' : 'mp4';
+  if (buf.length >= 4 && buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return 'webm';
+  return null;
+}
 
 /** MP3: ID3 tag, or an MPEG audio frame header. */
 export function isMp3(buf) {
@@ -59,9 +67,45 @@ export function mediaOverview(db) {
       ...bundled.music.map((m) => ({ id: null, src: `/media/${m.file}`, title: m.title ?? '', source: m.source ?? '', licence: m.licence ?? '', bundled: true })),
       ...uploads.filter((u) => u.kind === 'MUSIC').map((u) => ({ id: u.id, src: `/media/${u.file}`, title: u.title, source: u.source, licence: u.licence, bundled: false })),
     ],
+    video: activeVideo(db),
     max_image_mb: MAX_IMAGE_MB,
     max_music_mb: MAX_MUSIC_MB,
+    max_video_mb: MAX_VIDEO_MB,
   };
+}
+
+/** The welcome-screen video (one at a time), or null. */
+export function activeVideo(db) {
+  const v = db.prepare("SELECT * FROM media_files WHERE kind = 'VIDEO' AND active = 1 ORDER BY id DESC LIMIT 1").get();
+  return v ? { id: v.id, src: `/media/${v.file}`, title: v.title } : null;
+}
+
+function dropVideos(db) {
+  for (const old of db.prepare("SELECT * FROM media_files WHERE kind = 'VIDEO' AND active = 1").all()) {
+    db.prepare('UPDATE media_files SET active = 0 WHERE id = ?').run(old.id);
+    fs.rmSync(path.join(MEDIA_DIR, old.file), { force: true }); // big files: don't keep old ones
+  }
+}
+
+/** Set (or replace) the welcome-screen video. MP4 is best: it plays on every phone. */
+export function setWelcomeVideo(db, file, meta = {}) {
+  if (!file) throw new OrderError('Choose a video file', { file: 'Choose a video file' });
+  const ext = sniffVideo(file.buffer);
+  if (!ext) throw new OrderError('The video must be an MP4, MOV or WebM file', { file: 'MP4, MOV or WebM' });
+  const title = text(meta.title, 100, 'title');
+  const rel = store(file, ext);
+  db.transaction(() => {
+    dropVideos(db);
+    db.prepare("INSERT INTO media_files (kind, slot, file, title, source, licence) VALUES ('VIDEO', 'welcome-video', ?, ?, ?, ?)")
+      .run(rel, title, text(meta.source, 200, 'source') || 'Uploaded by the shop owner', text(meta.licence, 200, 'licence') || "Owner's own video");
+  })();
+  return mediaOverview(db);
+}
+
+export function removeWelcomeVideo(db) {
+  if (!activeVideo(db)) throw new OrderError('No video to remove', {}, {}, 404);
+  db.transaction(() => dropVideos(db))();
+  return mediaOverview(db);
 }
 
 /** Replace one cake's photo. */

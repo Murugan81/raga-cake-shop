@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { shop } from './config.js';
-import { MEDIA_DIR, activeMusic } from './admin/media-admin.js';
+import { MEDIA_DIR, activeMusic, activeVideo } from './admin/media-admin.js';
 import { getSettings } from './settings.js';
 import { getPublicMenu } from './menu.js';
 import { getAvailability } from './availability.js';
@@ -62,6 +62,7 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
         ? { upi_id: shop.payment.upi_id, upi_name: shop.payment.upi_name || name, currency: shop.locale.currency, demo: !!shop.payment.demo }
         : null,
       music: activeMusic(db),
+      video: activeVideo(db) && { src: activeVideo(db).src, title: activeVideo(db).title },
     });
   });
 

@@ -87,6 +87,32 @@ describe('media tab', () => {
     assert.equal((await fetch(`${url}${track.src}`)).status, 404);
   });
 
+  test('welcome video: upload, served with ranges (phones), shown in /api/shop, replace deletes the old file, remove', async () => {
+    const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.alloc(2000, 3)]);
+    const WEBM = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(500, 2)]);
+    assert.equal((await up('/api/admin/media/video', PNG, {}, 'x.mp4')).status, 400);        // not a video
+    assert.equal((await up('/api/admin/media/video', null)).status, 400);
+    assert.equal((await fetch(`${url}/api/admin/media/video`, { method: 'DELETE', headers: { cookie, 'X-Requested-With': 't' } })).status, 404);
+
+    let r = await up('/api/admin/media/video', MP4, { title: 'Our kitchen' }, 'shop.mp4');
+    assert.equal(r.status, 200);
+    const first = r.body.video;
+    assert.match(first.src, /^\/media\/uploads\/[0-9a-f]{24}\.mp4$/);
+    assert.deepEqual((await (await fetch(`${url}/api/shop`)).json()).video, { src: first.src, title: 'Our kitchen' });
+    const part = await fetch(`${url}${first.src}`, { headers: { range: 'bytes=0-99' } });
+    assert.equal(part.status, 206);                                                             // iPhones need range requests
+    assert.equal(part.headers.get('content-type'), 'video/mp4');
+    assert.equal((await part.arrayBuffer()).byteLength, 100);
+
+    r = await up('/api/admin/media/video', WEBM, {}, 'new.webm');                              // replace
+    assert.match(r.body.video.src, /\.webm$/);
+    assert.equal((await fetch(`${url}${first.src}`)).status, 404);                              // old file deleted
+    const del = await fetch(`${url}/api/admin/media/video`, { method: 'DELETE', headers: { cookie, 'X-Requested-With': 't' } });
+    assert.equal((await del.json()).video, null);
+    assert.equal((await (await fetch(`${url}/api/shop`)).json()).video, null);
+    assert.equal((await fetch(`${url}/api/admin/media/video`, { method: 'POST', headers: { 'X-Requested-With': 't' } })).status, 401);
+  });
+
   test('wrong files are refused: SVG/HTML posing as image, non-MP3, too big, no file, unknown cake', async () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
     assert.equal((await up(`/api/admin/media/cakes/${id('Pineapple')}`, svg, {}, 'x.svg')).status, 400);

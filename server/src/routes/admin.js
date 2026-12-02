@@ -17,7 +17,8 @@ import { customersWorkbook, listCustomers } from '../admin/customers.js';
 import multer from 'multer';
 import { shop } from '../config.js';
 import {
-  MAX_IMAGE_MB, MAX_MUSIC_MB, addMusic, creditsMarkdown, mediaOverview, removeMusic, replaceCakePhoto, replaceCustomHero,
+  MAX_IMAGE_MB, MAX_MUSIC_MB, MAX_VIDEO_MB, addMusic, creditsMarkdown, mediaOverview, removeMusic, removeWelcomeVideo, replaceCakePhoto,
+  replaceCustomHero, setWelcomeVideo,
 } from '../admin/media-admin.js';
 import {
   STATUSES, approveChangeRequest, cancelOrder, confirmOrder, editOrder, getAdminOrder, listChangeRequests,
@@ -259,6 +260,8 @@ export function adminRouter(db, { auth, excel }) {
   router.post('/media/custom-hero', oneFile(MAX_IMAGE_MB), plain((req) => replaceCustomHero(db, req.file, req.body)));
   router.post('/media/music', oneFile(MAX_MUSIC_MB), plain((req) => addMusic(db, req.file, req.body), 201));
   router.delete('/media/music/:id', plain((req) => removeMusic(db, idParam(req))));
+  router.post('/media/video', oneFile(MAX_VIDEO_MB), plain((req) => setWelcomeVideo(db, req.file, req.body)));
+  router.delete('/media/video', plain(() => removeWelcomeVideo(db)));
   router.get('/media/credits.md', (_req, res) => {
     res.type('text/markdown; charset=utf-8');
     res.attachment('MEDIA_CREDITS.md');

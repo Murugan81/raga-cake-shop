@@ -118,7 +118,7 @@ Step-by-step Coolify checklist: [DEPLOY.md](DEPLOY.md). It covers the domain, SS
 - **Receipt status:** "Receipt sent" (amber) when you tap Send, "Customer opened receipt" (green) when the customer opens the link, and "Customer received" (solid green) when you tap "Customer received it"
 - **Change requests:** customer requests from "Track order"
 - **Menu:** prices, on/off, daily stock, new cakes
-- **Media:** replace pictures, add music, credits list
+- **Media:** welcome video for the first page (MP4/MOV/WebM, up to 40 MB), replace pictures, add music, credits list
 - **Settings:** hours, rules, charges
 - **Customers:** list and Excel export
 - **Download Excel**

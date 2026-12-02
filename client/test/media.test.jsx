@@ -8,7 +8,7 @@ import { menu, shop } from './fixtures.js';
 
 const MEDIA = {
   cakes: [{ id: 1, name: 'Black Forest', type: 'REGULAR', photo: '/media/cakes/black-forest.svg', photo_is_stock: true, active: true }],
-  custom_hero: '/media/cakes/custom-hero.svg', music: [], max_image_mb: 5, max_music_mb: 6,
+  custom_hero: '/media/cakes/custom-hero.svg', music: [], video: null, max_image_mb: 5, max_music_mb: 6, max_video_mb: 40,
 };
 function server() {
   const calls = [];
@@ -22,6 +22,10 @@ function server() {
     if (u.pathname === '/api/admin/change-requests') return json({ requests: [] });
     if (u.pathname === '/api/admin/media') return json(MEDIA);
     if (u.pathname === '/api/admin/media/cakes/1') return json({ ...MEDIA, cakes: [{ ...MEDIA.cakes[0], photo: '/media/uploads/abc.png', photo_is_stock: false }] });
+    if (u.pathname === '/api/admin/media/video') {
+      return opts.method === 'DELETE' ? json({ ...MEDIA, video: null })
+        : json({ ...MEDIA, video: { id: 9, src: '/media/uploads/w.mp4', title: opts.body.get('title') ?? '' } });
+    }
     if (u.pathname === '/api/admin/media/music') {
       const lic = opts.body.get('licence');
       return lic ? json({ ...MEDIA, music: [{ id: 3, src: '/media/uploads/t.mp3', title: opts.body.get('title'), licence: lic, source: '', bundled: false }] }, 201)
@@ -65,5 +69,21 @@ describe('admin media tab', () => {
     expect(await screen.findByText('Track added.')).toBeTruthy();
     expect(screen.getByText('Happy guitar')).toBeTruthy();
     await waitFor(() => expect(calls.find((c) => c.path === '/api/admin/media/music').body.get('licence')).toBe('Pixabay Content License'));
+  });
+
+  test('welcome video: upload with a title, then remove', async () => {
+    const calls = server();
+    const user = userEvent.setup();
+    open('/admin/media');
+    expect(await screen.findByText('No video yet.')).toBeTruthy();
+    await user.type(screen.getByLabelText(/Title shown above the video/), 'Welcome from our shop');
+    await user.upload(screen.getByLabelText('Choose a welcome video'), new File(['vid'], 'hello.mp4', { type: 'video/mp4' }));
+    expect(await screen.findByText('Video saved. It is now on the first page.')).toBeTruthy();
+    expect(screen.getByLabelText('Current welcome video').getAttribute('src')).toBe('/media/uploads/w.mp4');
+    const post = calls.find((c) => c.path === '/api/admin/media/video');
+    expect([post.body.get('file').name, post.body.get('title')]).toEqual(['hello.mp4', 'Welcome from our shop']);
+    await user.click(screen.getByRole('button', { name: 'Remove video' }));
+    expect(await screen.findByText('Video removed.')).toBeTruthy();
+    expect(screen.getByText('No video yet.')).toBeTruthy();
   });
 });

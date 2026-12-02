@@ -191,6 +191,28 @@ describe('FAQ and contact use the shop settings', () => {
   });
 });
 
+describe('welcome video on the first page', () => {
+  test('plays silently; one tap for sound; hidden when there is no video', async () => {
+    const { shop } = await import('./fixtures.js');
+    window.HTMLMediaElement.prototype.play = vi.fn(() => Promise.resolve());
+    renderApp('/', mockApi({ '/api/shop': { ...shop, video: { src: '/media/uploads/w.mp4', title: 'Welcome from our shop' } } }));
+    const box = (await screen.findByRole('heading', { name: 'Welcome from our shop' })).parentElement;
+    const video = box.querySelector('video');
+    expect(video.getAttribute('src')).toBe('/media/uploads/w.mp4');
+    expect(video.muted).toBe(true);
+    await userEvent.click(within(box).getByRole('button', { name: /Tap to hear the welcome/ }));
+    expect(video.muted).toBe(false);
+    expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalled();
+    expect(within(box).queryByRole('button', { name: /Tap to hear/ })).toBeNull();
+  });
+
+  test('no video -> nothing shown', async () => {
+    renderApp('/');
+    await screen.findByRole('heading', { level: 1 });
+    expect(document.querySelector('video')).toBeNull();
+  });
+});
+
 describe('contact page: share the shop', () => {
   test('QR code of the website, download, and a WhatsApp share link', async () => {
     renderApp('/contact');
