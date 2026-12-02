@@ -205,7 +205,16 @@ body {
 }
 .picker-pop { animation: picker-pop 0.25s ease-out both; }
 
+/* intro slides: the big icon bounces in */
+@keyframes intro-icon {
+  0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+  100% { transform: none; }
+}
+.intro-icon { display: inline-block; animation: intro-icon 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
+  .intro-icon { animation: none; }
   .picker-pop { animation: none; }
   .choice, .choice-on, .choice-big .choice-icon { animation: none; }
   .card3d, .menu-title, .sheet-backdrop, .sheet-cinema, .sheet-kenburns { animation: none; }

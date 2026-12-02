@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { NavBar } from './NavBar.jsx';
 import { BottomTabs } from './BottomTabs.jsx';
@@ -6,11 +6,19 @@ import { ChatButtons } from './ChatButtons.jsx';
 import { Footer } from './Footer.jsx';
 import { MusicToggle } from './MusicToggle.jsx';
 import { useShopData } from '../context/ShopData.jsx';
+import { Intro, introSeen } from './Intro.jsx';
 
 // Mobile-app layout: one centred column (max 480px) on every screen size.
 export function AppShell() {
   const { pathname } = useLocation();
-  const { error, loading, shop, reload } = useShopData();
+  const { error, loading, shop, menu, reload } = useShopData();
+  // First visit to the welcome screen: welcome video, then intro slides, then the app
+  const [intro, setIntro] = useState(() => pathname === '/' && !introSeen());
+  useEffect(() => {
+    const replay = () => setIntro(true);
+    window.addEventListener('show-intro', replay);
+    return () => window.removeEventListener('show-intro', replay);
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0); // each new page starts at the top
@@ -35,6 +43,7 @@ export function AppShell() {
       <MusicToggle />
       {pathname !== '/' && <ChatButtons raised={pathname === '/order'} />}{/* the welcome screen has its own at the bottom */}
       <BottomTabs />
+      {intro && shop && menu && <Intro shop={shop} menu={menu} onDone={() => { setIntro(false); window.scrollTo(0, 0); }} />}
     </div>
   );
 }

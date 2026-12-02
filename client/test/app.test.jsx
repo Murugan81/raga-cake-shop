@@ -229,6 +229,62 @@ describe('fresh shop data', () => {
   });
 });
 
+describe('first-visit intro: welcome video, then slides, then home', () => {
+  const VIDEO = { src: '/media/uploads/w.mp4', title: 'Welcome from our shop' };
+  const openFresh = async (extra = {}) => {
+    localStorage.removeItem('intro-seen-v1');
+    const { shop } = await import('./fixtures.js');
+    window.HTMLMediaElement.prototype.play = vi.fn(() => Promise.resolve());
+    renderApp('/', mockApi({ '/api/shop': { ...shop, ...extra } }));
+    return screen.findByRole('dialog', { name: 'Welcome to Test Cake Studio' });
+  };
+
+  test('video page -> Next -> 4 slides (swipe / Next / dots) -> Start ordering -> home; not shown again', async () => {
+    const user = userEvent.setup();
+    const dialog = within(await openFresh({ video: VIDEO }));
+    const video = dialog.getByLabelText('Welcome from our shop');
+    expect(video.tagName).toBe('VIDEO');
+    expect(video.muted).toBe(true);
+    await user.click(dialog.getByRole('button', { name: /Tap for sound/ }));
+    expect(video.muted).toBe(false);
+    await user.click(dialog.getByRole('button', { name: 'Next ›' }));
+
+    expect(dialog.getByRole('heading', { name: 'Welcome to Test Cake Studio' })).toBeTruthy();
+    expect(dialog.getByRole('button', { name: 'Slide 1: Welcome to Test Cake Studio' }).getAttribute('aria-current')).toBe('true');
+    await user.click(dialog.getByRole('button', { name: 'Next ›' }));
+    expect(dialog.getByRole('button', { name: 'Slide 2: Our cakes' }).getAttribute('aria-current')).toBe('true');
+    expect(dialog.getByText(/Regular Cakes, Signature Cakes, Customize Cake\. 5 cakes/)).toBeTruthy();
+    await user.keyboard('{ArrowRight}');
+    expect(dialog.getByRole('button', { name: 'Slide 3: Order in 3 easy steps' }).getAttribute('aria-current')).toBe('true');
+    await user.click(dialog.getByRole('button', { name: 'Slide 4: Ready when you are' }));
+    expect(dialog.getByText(/ready in about 30 min/)).toBeTruthy();
+    await user.click(dialog.getByRole('button', { name: 'Start ordering 🎂' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem('intro-seen-v1')).toBe('1');
+    // the footer can show it again
+    await user.click(screen.getByRole('button', { name: 'Watch the welcome again' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  test('no video uploaded -> starts with the slides; Skip goes straight to the app', async () => {
+    const user = userEvent.setup();
+    const dialog = within(await openFresh());
+    expect(document.querySelector('[role="dialog"] video')).toBeNull();
+    expect(dialog.getByRole('heading', { name: 'Welcome to Test Cake Studio' })).toBeTruthy();
+    await user.click(dialog.getByRole('button', { name: 'Skip' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem('intro-seen-v1')).toBe('1');
+  });
+
+  test('only on the welcome screen: a shared receipt or menu link opens directly', async () => {
+    localStorage.removeItem('intro-seen-v1');
+    renderApp('/menu');
+    await screen.findByRole('tablist');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
 describe('contact page: share the shop', () => {
   test('QR code of the website, download, and a WhatsApp share link', async () => {
     renderApp('/contact');
