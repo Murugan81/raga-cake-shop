@@ -45,6 +45,9 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
   });
 
   // Public shop details for the app (header, footer, contact page, WhatsApp/Call buttons)
+  // Always fresh (menu, prices, video can change any time from the admin panel)
+  app.use(['/api/shop', '/api/menu'], (_req, res, next) => { res.set('Cache-Control', 'no-cache'); next(); });
+
   app.get('/api/shop', (_req, res) => {
     const s = getSettings(db);
     const { name, short_name, owner, address, phone, whatsapp, email, logo } = shop.shop;

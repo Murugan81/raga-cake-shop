@@ -213,6 +213,22 @@ describe('welcome video on the first page', () => {
   });
 });
 
+describe('fresh shop data', () => {
+  test('coming back to the app after a while loads the shop details again', async () => {
+    const api = vi.fn(mockApi());
+    renderApp('/', api);
+    await screen.findByRole('heading', { level: 1 });
+    const shopCalls = () => api.mock.calls.filter(([u]) => String(u).startsWith('/api/shop')).length;
+    expect(shopCalls()).toBe(1);
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now + 60_000);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => expect(shopCalls()).toBe(2));
+    vi.restoreAllMocks();
+  });
+});
+
 describe('contact page: share the shop', () => {
   test('QR code of the website, download, and a WhatsApp share link', async () => {
     renderApp('/contact');

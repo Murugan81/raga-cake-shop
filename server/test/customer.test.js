@@ -345,6 +345,8 @@ describe('UPI payment details in /api/shop', () => {
       const s = await (await fetch(`http://127.0.0.1:${server.address().port}/api/shop`)).json();
       assert.deepEqual(s.payment, { upi_id: 'testcakes@upi', upi_name: 'Test Cake Studio', currency: 'INR', demo: false });
       assert.deepEqual(s.welcome_lines, ['Test Cake Studio']); // not in the fixture config -> the shop name
+      const r = await fetch(`http://127.0.0.1:${server.address().port}/api/menu`);
+      assert.equal(r.headers.get('cache-control'), 'no-cache'); // never an old menu / video from the browser cache
     } finally {
       server.close();
     }
