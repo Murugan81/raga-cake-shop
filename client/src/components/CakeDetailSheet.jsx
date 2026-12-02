@@ -23,11 +23,11 @@ export function CakeDetailSheet({ cake, typeLabel, timing, money, onClose }) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/40" onClick={onClose}>
+    <div className="sheet-backdrop fixed inset-0 z-40 flex items-end justify-center bg-ink/40" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="cake-sheet-title" onClick={(e) => e.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-surface pb-[env(safe-area-inset-bottom)]">
+        className="sheet-cinema max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-surface pb-[env(safe-area-inset-bottom)]">
         <div className="relative">
-          <CakeImage src={cake.photo} name={cake.name} className="max-h-72" />
+          <div className="overflow-hidden rounded-t-3xl"><CakeImage src={cake.photo} name={cake.name} className="sheet-kenburns max-h-72" /></div>
           <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close"
             className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 shadow">
             <Icon name="close" />

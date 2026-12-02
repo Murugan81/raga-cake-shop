@@ -42,12 +42,12 @@ export default function Menu() {
 
   return (
     <div className="p-4">
-      <h1 className="mb-3 text-2xl font-bold">Menu</h1>
+      <h1 className="menu-title mb-3 text-3xl font-black">Menu</h1>
       <div role="tablist" aria-label="Cake types" className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {types.map((t, i) => (
           <button key={t.code} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" aria-selected={t.code === active}
             tabIndex={t.code === active ? 0 : -1} onClick={() => choose(t.code)} onKeyDown={(e) => onTabKey(e, i)}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${t.code === active ? 'bg-brand text-white' : 'bg-white text-ink ring-1 ring-ink/15'}`}>
+            className={`menu-tab shrink-0 rounded-full px-4 py-2 text-sm font-bold ${t.code === active ? 'menu-tab-on bg-brand text-white' : 'bg-white text-ink ring-1 ring-ink/15'}`}>
             {t.label}
           </button>
         ))}
@@ -79,8 +79,8 @@ export default function Menu() {
           {active === READY && cakes.length > 0 && (
             <p className="mb-3 rounded-2xl bg-pista px-3 py-2 text-sm font-semibold text-green-900">Ready in the shop now: the sizes marked "In shop" can be picked up in about {durationText(menu.timing.in_shop_ready_minutes)}.</p>
           )}
-          <div ref={grid} className="grid grid-cols-2 gap-3">
-            {cakes.map((c, i) => <CakeCard key={c.id} tone={i} cake={c} timing={menu.timing} money={money} onTap={tap} />)}
+          <div ref={grid} className="menu-stage grid grid-cols-2 gap-3">
+            {cakes.map((c, i) => <CakeCard key={`${active}-${c.id}`} index={i} tone={i} cake={c} timing={menu.timing} money={money} onTap={tap} />)}
             {!cakes.length && <p className="col-span-2 rounded-2xl bg-white/70 p-4 text-center font-medium text-ink/70">{empty}</p>}
           </div>
           </>

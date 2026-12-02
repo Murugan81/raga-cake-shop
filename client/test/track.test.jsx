@@ -137,6 +137,17 @@ const RECEIPT = {
   rebooked_to: null, payment_screenshot: false, whatsapp_url: 'https://wa.me/919000000000?text=x',
 };
 
+describe('track page: print button', () => {
+  test('a printer icon prints the page', async () => {
+    server({ '/api/track': () => [TRACKED, 200] });
+    window.print = vi.fn();
+    const user = userEvent.setup();
+    open('/track');
+    await user.click(await screen.findByRole('button', { name: 'Print' }));
+    expect(window.print).toHaveBeenCalledOnce();
+  });
+});
+
 describe('receipt page', () => {
   test('wrong link -> not found', async () => {
     server({ '/api/receipt/TCS-261201-001': () => [{ error: 'Receipt not found' }, 404] });

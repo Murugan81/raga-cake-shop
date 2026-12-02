@@ -7,7 +7,7 @@ import { MOBILE_RE, loadLastOrder } from '../lib/order.js';
 import { Field, inputCls } from '../components/order/ui.jsx';
 import { StatusBadge } from '../components/StatusBadge.jsx';
 import { SlotPicker } from '../components/SlotPicker.jsx';
-import { WhatsAppIcon } from '../components/Icon.jsx';
+import { Icon, WhatsAppIcon } from '../components/Icon.jsx';
 
 const FLOW = ['PENDING', 'CONFIRMED', 'READY', 'DELIVERED'];
 const KIND = { CANCEL: 'cancellation', CHANGE: 'change', REBOOK: 'rebooking' };
@@ -47,8 +47,14 @@ export default function Track() {
 
   return (
     <div className="space-y-4 p-4">
-      <h1 className="text-2xl font-bold">Track / change order</h1>
-      <form onSubmit={lookup} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-ink/10" noValidate>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Track / change order</h1>
+        <button type="button" onClick={() => window.print()} aria-label="Print" title="Print"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand shadow-sm ring-1 ring-ink/15 transition active:scale-90 print:hidden">
+          <Icon name="printer" />
+        </button>
+      </div>
+      <form onSubmit={lookup} className={`space-y-3 rounded-2xl bg-white p-4 ring-1 ring-ink/10 ${order ? 'print:hidden' : ''}`} noValidate>
         <Field id="t-serial" label="Booking number" error={formErrors.serial}>
           <input id="t-serial" className={inputCls(formErrors.serial)} value={serial} maxLength={30} autoCapitalize="characters"
             placeholder="e.g. ABC-261201-001" onChange={(e) => setSerial(e.target.value)} />
