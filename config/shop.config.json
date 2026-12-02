@@ -1,8 +1,8 @@
 {
   "_readme": "All shop-specific details live here. Business rules in 'settings' are copied into the database on first run; after that the admin panel owns them. See CLAUDE.md section 13 for setting up a new shop.",
   "shop": {
-    "name": "RAGA AURA CAKE",
-    "short_name": "RAGA AURA CAKE",
+    "name": "RAGA CAKE PARK",
+    "short_name": "RAGA CAKE PARK",
     "welcome_lines": ["RAGA", "CAKE PARK"],
     "owner": "Eswari",
     "address": "6/60HA, Lakshmi Nagar Main Street, Madurai – 626 001",
@@ -13,8 +13,8 @@
     "domain": "ragacake.niviragalabs.tech"
   },
   "payment": {
-    "upi_id": "raga-aura-cake@demo",
-    "upi_name": "Raga Aura Cake",
+    "upi_id": "raga-cake-park@demo",
+    "upi_name": "Raga Cake Park",
     "demo": true
   },
   "locale": {

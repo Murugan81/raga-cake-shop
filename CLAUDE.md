@@ -1,4 +1,4 @@
-# RAGA AURA CAKE — Build Prompt for Claude Code (VS Code)
+# RAGA CAKE PARK — Build Prompt for Claude Code (VS Code)
 
 > Paste this whole file into Claude Code in VS Code (Remote-SSH into the VPS), or save it in the repo root as `CLAUDE.md` so every session follows it.
 > All owner details are confirmed (1 Dec 2026). Keep prices, charges and time rules in admin settings / config, not hard-coded.
@@ -7,7 +7,7 @@
 
 ## 0. Your task
 
-Build **Phase 1 (backend + working plain UI)** of a cake-ordering web app for RAGA AURA CAKE.
+Build **Phase 1 (backend + working plain UI)** of a cake-ordering web app for RAGA CAKE PARK.
 - It must **look and feel like a mobile app** but run in the browser, so customers **never install anything**. It should also work well on a PC.
 - Keep code on **GitHub** and deploy on the **Hostinger VPS through Coolify**.
 - **Phase 2 (later):** the visual design (animation, 3D, music) will be made in Claude Design and then built on top of this code. In Phase 1, keep the UI clean and simple, and keep components easy to restyle (see section 10).
@@ -22,7 +22,7 @@ Work step by step. After each step, commit with a clear message and tell me what
 
 | Field | Value |
 |---|---|
-| Shop name | **RAGA AURA CAKE** |
+| Shop name | **RAGA CAKE PARK** |
 | Owner | **Eswari** |
 | Address | 6/60HA, Lakshmi Nagar Main Street, Madurai – 626 001 |
 | Opening hours | **9:30 AM – 10:00 PM, open all days** |
@@ -130,7 +130,7 @@ Opening hours are 9:30–22:00, all days. Pickup/delivery slots are every 30 min
 
 ## 5. Customer flow
 
-1. **Welcome screen**: "Welcome to RAGA AURA CAKE" with shop hours, plus WhatsApp and Call buttons.
+1. **Welcome screen**: "Welcome to RAGA CAKE PARK" with shop hours, plus WhatsApp and Call buttons.
 2. Choose **Occasion**, then **Cake type**, then **Cake**, then **Weight** (or the custom form).
 3. **Booking details** (all validated):
    - Name *
@@ -195,7 +195,7 @@ Serial No | Confirmed At | Customer Name | Mobile | Cake Name | Weight | Final P
 
 ## 8. Booking Receipt (web page `/receipt/<serial>` + printable / PNG)
 
-- Header: RAGA AURA CAKE, the address, and **"Welcome & Thank you"**.
+- Header: RAGA CAKE PARK, the address, and **"Welcome & Thank you"**.
 - Contents:
   - **Serial No**
   - Customer Name
@@ -268,11 +268,11 @@ Use only free-licence sources. Record each file's source URL and licence in `MED
 
 ## 13. NEW CLIENT SETUP (template rules — permanent)
 
-**Goal:** after RAGA AURA CAKE is finished, the same code is reused for other customers (other cake/bakery shops).
+**Goal:** after RAGA CAKE PARK is finished, the same code is reused for other customers (other cake/bakery shops).
 
 ### 13.1 Ask first, every session
 At the start of **every** new session, before any work, ask:
-> "Is this **(A)** the existing RAGA AURA CAKE project, or **(B)** a NEW customer project from this template?"
+> "Is this **(A)** the existing RAGA CAKE PARK project, or **(B)** a NEW customer project from this template?"
 
 - **A:** continue normally.
 - **B:** do **not** change anything until you have asked the owner, **one group at a time**:

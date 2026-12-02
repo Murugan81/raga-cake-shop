@@ -68,7 +68,7 @@ Everything is stored here: the database, the Excel file, photos and backups. Wit
 1. Click **Deploy** and watch the log. The build takes a few minutes the first time.
 2. Check these work:
    - <https://ragacake.niviragalabs.tech/api/health> shows `{"status":"ok","db":true,...}`
-   - <https://ragacake.niviragalabs.tech>: the customer app, showing RAGA AURA CAKE
+   - <https://ragacake.niviragalabs.tech>: the customer app, showing RAGA CAKE PARK
    - <https://ragacake.niviragalabs.tech/admin>: log in with `ADMIN_USER` and your password
 3. **Test that data survives a redeploy:**
    1. Place a test booking.

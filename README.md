@@ -2,7 +2,7 @@
 
 A mobile-app-style website for a cake shop. Customers browse the menu, book a cake for a pickup or delivery time, and send the booking to the shop on WhatsApp. Nothing needs to be installed, though customers can add it to their home screen. The shop manages orders, the menu, prices and rules in an admin panel, and every order is also kept in an Excel file.
 
-This repository is a **template**: every shop-specific detail lives in `config/`. This copy is set up for **RAGA AURA CAKE**. To reuse it for another shop, follow CLAUDE.md section 13.
+This repository is a **template**: every shop-specific detail lives in `config/`. This copy is set up for **RAGA CAKE PARK**. To reuse it for another shop, follow CLAUDE.md section 13.
 
 ## What's inside
 
