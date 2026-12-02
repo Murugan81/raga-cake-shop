@@ -91,6 +91,34 @@
       "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
       "licence": "Own work – free to use, no attribution needed",
       "stock": true
+    },
+    {
+      "file": "cakes/rose-cake.svg",
+      "title": "Rose Cake",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/honey-cake.svg",
+      "title": "Honey Cake",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/badam-nuts-mix.svg",
+      "title": "Badam & Nuts Mixed Cake",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
+    },
+    {
+      "file": "cakes/halwa-cake.svg",
+      "title": "Halwa Cake",
+      "source": "Original illustration created for this project (tools/cake-art/generate.mjs)",
+      "licence": "Own work – free to use, no attribution needed",
+      "stock": true
     }
   ],
   "music": []

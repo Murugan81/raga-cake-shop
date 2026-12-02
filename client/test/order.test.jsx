@@ -40,7 +40,7 @@ function open(path) {
   render(<BrowserRouter><ShopDataProvider><App /></ShopDataProvider></BrowserRouter>);
 }
 const next = (user) => user.click(screen.getByRole('button', { name: 'Next' }));
-const stepIs = async (title) => expect(await screen.findByText(new RegExp(`Step \\d of \\d: ${title}`))).toBeTruthy();
+const stepIs = async (title) => expect(await screen.findByText(new RegExp(`^Step \\d of \\d: ${title}$`))).toBeTruthy();
 
 async function fillDetails(user, { delivery } = {}) {
   await stepIs('Details');
@@ -62,14 +62,11 @@ describe('booking flow', () => {
     const user = userEvent.setup();
     open('/order?cake=1');
     await stepIs('Occasion');
-    await next(user);
-    expect(screen.getByText('Choose an occasion')).toBeTruthy(); // validation
+    expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy(); // Next stays, but one tap is enough
     await user.click(screen.getByRole('button', { name: 'Birthday' }));
-    await next(user);
 
-    await stepIs('Size'); // type + cake were pre-filled from the menu
+    await stepIs('Size'); // moved on by itself; type + cake were pre-filled from the menu
     await user.click(screen.getByRole('button', { name: /1 kg/ }));
-    await next(user);
 
     await fillDetails(user);
     expect(calls.find((c) => c.path === '/api/availability').query).toEqual({ type: 'REGULAR', cake_id: '1', weight: '1' });
@@ -100,15 +97,13 @@ describe('booking flow', () => {
     const user = userEvent.setup();
     open('/order');
     await user.click(await screen.findByRole('button', { name: 'Birthday' }));
-    await next(user);
+    await stepIs('Cake type');
     await user.click(screen.getByRole('button', { name: /Regular Cakes/ }));
-    await next(user);
     await stepIs('Cake');
-    await user.keyboard('{ArrowRight}{ArrowRight}{Enter}'); // keyboard picks the 2nd cake (Vanilla)
-    expect(screen.getByRole('button', { name: /Vanilla/ }).getAttribute('aria-pressed')).toBe('true');
-    await next(user);
+    await user.keyboard('{ArrowRight}{ArrowRight}{Enter}'); // keyboard picks the 2nd cake (Vanilla) and moves on
+    await stepIs('Size');
+    expect(screen.getByText('Vanilla')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /½ kg/ }));
-    await next(user);
     await stepIs('Details');
     await next(user);
     for (const msg of ['Enter your name', 'Enter a valid 10-digit mobile number', 'Choose a date', 'Choose a time']) expect(screen.getByText(msg)).toBeTruthy();
@@ -129,7 +124,6 @@ describe('booking flow', () => {
     const user = userEvent.setup({ applyAccept: false }); // let a PDF through the picker to test our own check
     open('/order?type=CUSTOM');
     await user.click(await screen.findByRole('button', { name: 'Birthday' }));
-    await next(user);
     await stepIs('Size');
     expect(screen.getByTestId('custom-price').textContent).toBe('₹800');
     await user.click(screen.getByRole('button', { name: 'Less weight' })); // can't go below 1 kg
@@ -175,9 +169,7 @@ describe('booking flow', () => {
     const user = userEvent.setup();
     open('/order?cake=1');
     await user.click(await screen.findByRole('button', { name: 'Birthday' }));
-    await next(user);
     await user.click(await screen.findByRole('button', { name: /½ kg/ }));
-    await next(user);
     await fillDetails(user);
     await next(user);
     await user.click(await screen.findByRole('button', { name: 'Confirm booking' }));
@@ -196,12 +188,29 @@ describe('booking flow', () => {
     expect(JSON.parse(sessionStorage.getItem('order-draft')).occasion).toBe('BIRTHDAY');
   });
 
+  test('"Other celebration" waits for its text, then Next; going back and tapping the same option moves on again', async () => {
+    server();
+    const user = userEvent.setup();
+    open('/order');
+    await user.click(await screen.findByRole('button', { name: 'Other Celebration' }));
+    expect(await screen.findByLabelText('Which celebration?')).toBeTruthy();
+    await stepIs('Occasion'); // stays here
+    await next(user);
+    expect(screen.getByText('Tell us the occasion')).toBeTruthy();
+    await user.type(screen.getByLabelText('Which celebration?'), 'Anniversary');
+    await next(user);
+    await stepIs('Cake type');
+    await user.click(screen.getAllByRole('button', { name: 'Back' }).at(-1)); // the step's Back (not the nav bar's)
+    await stepIs('Occasion');
+    await user.click(screen.getByRole('button', { name: 'Birthday' }));
+    await stepIs('Cake type');
+  });
+
   test('the nav bar Back button goes to the previous step', async () => {
     server();
     const user = userEvent.setup();
     open('/order');
     await user.click(await screen.findByRole('button', { name: 'Birthday' }));
-    await next(user);
     await stepIs('Cake type');
     await user.click(within(screen.getByRole('navigation', { name: 'Page navigation' })).getByRole('button', { name: 'Back' }));
     await stepIs('Occasion');

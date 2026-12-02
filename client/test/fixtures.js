@@ -2,7 +2,7 @@
 export const shop = {
   name: 'Test Cake Studio', short_name: 'Test Cakes', owner: 'Test Owner', address: '1 Test Street, Test City',
   phone: '+91 90000 00000', whatsapp: '919000000000', email: '', logo: '', currency_symbol: '₹', language: 'en-IN', utc_offset_minutes: 330,
-  occasions: [{ code: 'BIRTHDAY', label: 'Birthday' }],
+  occasions: [{ code: 'BIRTHDAY', label: 'Birthday', icon: '🎂' }, { code: 'OTHER', label: 'Other Celebration', needs_text: true }],
   hours: { open_time: '09:30', close_time: '22:00', open_days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] },
   policies: { cancel_window_hours: 3, advance_percent: 50, delivery: { near_km: 3, near_threshold: 1000, near_at_or_above: 50, near_below: 150, far: 250 } },
   music: [],

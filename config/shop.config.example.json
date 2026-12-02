@@ -47,14 +47,17 @@
   "occasions": [
     {
       "code": "BIRTHDAY",
+      "icon": "🎂",
       "label": "Birthday"
     },
     {
       "code": "WEDDING",
+      "icon": "💍",
       "label": "Wedding Day"
     },
     {
       "code": "OTHER",
+      "icon": "🎉",
       "label": "Other Celebration",
       "needs_text": true,
       "placeholder": "Anniversary, Baby shower, …"

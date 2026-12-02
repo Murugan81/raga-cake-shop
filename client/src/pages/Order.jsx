@@ -58,6 +58,13 @@ export default function Order() {
     });
   };
   const go = (id) => setParams({ step: id });
+
+  // Tapping an option on a one-choice step moves on by itself (after a short pause to show the tick).
+  const [autoNext, setAutoNext] = useState(0);
+  const choose = (patch) => {
+    update(patch);
+    setAutoNext((n) => n + 1);
+  };
   const stepHref = (id) => `/order?step=${id}`;
 
   const next = async () => {
@@ -93,6 +100,12 @@ export default function Order() {
     }
   };
 
+  useEffect(() => {
+    if (!autoNext) return undefined;
+    const t = setTimeout(() => next(), 350);
+    return () => clearTimeout(t);
+  }, [autoNext]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const Screen = SCREENS[step];
   return (
     <div className="p-4">
@@ -106,7 +119,7 @@ export default function Order() {
       </ol>
       <p className="mb-4 text-sm text-ink/60">Step {idx + 1} of {steps.length}: {steps[idx].title}</p>
       {submitError && step !== 'review' && <p role="alert" className="mb-3 rounded-xl bg-red-50 p-3 font-medium text-red-800">{submitError}</p>}
-      <Screen draft={draft} update={update} errors={errors} shop={shop} menu={menu} money={money}
+      <Screen draft={draft} update={update} choose={choose} errors={errors} shop={shop} menu={menu} money={money}
         photos={photos} setPhotos={setPhotos} stepHref={stepHref} error={submitError} />
       <StepNav onBack={idx > 0 ? () => go(steps[idx - 1].id) : null} onNext={next} busy={busy}
         nextLabel={step === 'review' ? 'Confirm booking' : 'Next'} />

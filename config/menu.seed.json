@@ -1,5 +1,5 @@
 {
-  "_readme": "Starting menu. Loaded into the database only when it has no cakes; after that the admin panel edits the menu. 'type' must be a key of settings.cake_types in shop.config.json, and 'prices' needs one price for each of that type's weights. 'photo' = an image under /media (optional).",
+  "_readme": "Starting menu. Loaded into the database only when it has no cakes; after that the admin panel edits the menu. 'type' must be a key of settings.cake_types in shop.config.json, and 'prices' needs one price for each of that type's weights. 'photo' = an image under /media (optional). A cake with \"new\": true is also added once to a shop that already has a menu (and shown under New arrivals).",
   "cakes": [
     {
       "type": "REGULAR",
@@ -144,6 +144,58 @@
       "description": "Soft cake packed with dried fruits and nuts.",
       "included": "Butter sponge, raisins, tutti-frutti, cashews, almonds",
       "photo": "/media/cakes/fruit-nut.svg"
+    },
+    {
+      "type": "REGULAR",
+      "name": "Rose Cake",
+      "prices": {
+        "0.5": 450,
+        "1": 900,
+        "2": 1800
+      },
+      "description": "Soft rose-flavoured sponge with rose cream and sugar roses.",
+      "included": "Rose sponge, rose cream, sugar roses, rose petals",
+      "photo": "/media/cakes/rose-cake.svg",
+      "new": true
+    },
+    {
+      "type": "REGULAR",
+      "name": "Honey Cake",
+      "prices": {
+        "0.5": 450,
+        "1": 900,
+        "2": 1800
+      },
+      "description": "Layers of honey sponge and cream, finished with a honey drip.",
+      "included": "Honey sponge, cream layers, honey drizzle, honeycomb, almonds",
+      "photo": "/media/cakes/honey-cake.svg",
+      "new": true
+    },
+    {
+      "type": "SIGNATURE",
+      "name": "Badam & Nuts Mixed Cake",
+      "prices": {
+        "0.5": 750,
+        "1": 1500,
+        "1.5": 2250
+      },
+      "description": "Rich badam sponge loaded with almonds, cashews and pistachios.",
+      "included": "Badam sponge, almond cream, almonds, cashews, pistachios",
+      "photo": "/media/cakes/badam-nuts-mix.svg",
+      "new": true
+    },
+    {
+      "type": "SIGNATURE",
+      "name": "Halwa Cake",
+      "prices": {
+        "0.5": 700,
+        "1": 1400,
+        "1.5": 2100
+      },
+      "description": "Festive halwa-style cake with ghee, saffron and nuts.",
+      "included": "Saffron sponge, halwa layer, ghee, cashews, pistachios, saffron",
+      "photo": "/media/cakes/halwa-cake.svg",
+      "new": true
     }
   ]
 }

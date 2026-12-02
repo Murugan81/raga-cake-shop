@@ -76,6 +76,11 @@ const TOPPING = {
   fruit: (x, y, s, c) => `<rect x="${f(x)}" y="${f(y)}" width="${f(9 * s)}" height="${f(9 * s)}" rx="2" fill="${c}"/>`,
   sprinkle: (x, y, s, c, r) => `<rect x="${f(x)}" y="${f(y)}" width="${f(10 * s)}" height="${f(3.5 * s)}" rx="1.7" fill="${c}" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`,
   gold: (x, y, s) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.6 * s)}" fill="#e7c25b"/>`,
+  rose: (x, y, s, c = '#d81b60') => `<g transform="translate(${f(x)} ${f(y)}) scale(${s} ${s * 0.8})"><path d="M-30,6 q-10,-18 8,-16 q-2,12 -8,16z M30,6 q10,-18 -8,-16 q2,12 8,16z" fill="#4c9a3e"/><circle r="24" fill="${c}"/><circle r="24" fill="#000" opacity=".12"/><circle cx="-2" cy="-2" r="19" fill="${c}"/><path d="M-12,-2 a12,12 0 1 1 12,12 a8,8 0 1 1 -8,-8 a4,4 0 1 1 4,4" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2.4" stroke-linecap="round"/><circle cx="-8" cy="-10" r="5" fill="#fff" opacity=".35"/></g>`,
+  petal: (x, y, s, c = '#ec407a', r) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8 * s)}" ry="${f(4.5 * s)}" fill="${c}" opacity=".9" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`,
+  honeycomb: (x, y, s) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s} ${s * 0.75})">${[[0, 0], [26, 0], [13, 22], [-13, 22], [-26, 0], [-13, -22], [13, -22]].map(([hx, hy]) => `<path transform="translate(${hx} ${hy})" d="M-13,0 L-6.5,-11 L6.5,-11 L13,0 L6.5,11 L-6.5,11Z" fill="#f5b82e" stroke="#c8841a" stroke-width="2.5"/><path transform="translate(${hx} ${hy})" d="M-6,-4 L-2,-8 L4,-7" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none"/>`).join('')}</g>`,
+  pista: (x, y, s, _c, r) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(8 * s)}" ry="${f(3 * s)}" fill="#8bbf4a" stroke="#5f8f2a" stroke-width="1" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`,
+  saffron: (x, y, s, _c, r) => `<path d="M${f(x)},${f(y)} q${f(6 * s)},${f(-5 * s)} ${f(14 * s)},${f(-2 * s)}" stroke="#d84315" stroke-width="${f(1.8 * s)}" fill="none" stroke-linecap="round" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`,
 };
 
 // Scatter toppings over the top surface; sorted back-to-front for depth
@@ -161,6 +166,19 @@ const CAKES = {
     extra: (g, r) => drizzle(g, '#fff6ef', r, 3) },
   'fruit-nut': { bg: ['#fdf5ea', '#eedac0'], body: '#c99a5f', top: '#f3dfbf', bands: [[0.3, 0.37, '#f6e6cc'], [0.62, 0.69, '#f6e6cc']],
     deco: (g, r) => [...scatter(g, r, 'fruit', 50, { rad: [0, 0.85], colors: ['#e74c3c', '#27ae60', '#f39c12', '#8e44ad'] }), ...scatter(g, r, 'cashew', 10, { rad: [0, 0.8] }), ...scatter(g, r, 'almond', 10, { rad: [0, 0.8] })] },
+  // new arrivals (added after the first menu; appended so the older pictures stay the same)
+  'rose-cake': { bg: ['#fff0f4', '#f6c9d6'], body: '#f7c4d2', top: '#fde3ea', topLight: '#fff2f6', bands: [[0.3, 0.37, '#fff4f7'], [0.62, 0.69, '#fff4f7']],
+    drips: '#e7799c', deco: (g, r) => [...scatter(g, r, 'petal', 26, { rad: [0.25, 0.7], colors: ['#f06292', '#ec407a', '#f8bbd0'] }), ...ring(g, 'rose', 7, 0.8, 0.9, '#d81b60'), [g.top, TOPPING.rose(g.cx, g.top, 1.5, '#c2185b')]] },
+  'honey-cake': { bg: ['#fff7e4', '#f3d79c'], body: '#d1913a', top: '#e9a83c', topLight: '#f7d27e',
+    bands: [[0.16, 0.2, '#fff2d8'], [0.36, 0.4, '#fff2d8'], [0.56, 0.6, '#fff2d8'], [0.76, 0.8, '#fff2d8']],
+    drips: '#c7821c', deco: (g, r) => [...ring(g, 'rosette', 9, 0.84, 0.8, '#fff2d8'), ...scatter(g, r, 'honeycomb', 3, { rad: [0, 0.4], scale: 1.3 }), ...scatter(g, r, 'almond', 10, { rad: [0.45, 0.7] })],
+    extra: (g, r) => drizzle(g, '#f6b42c', r, 4) },
+  'badam-nuts-mix': { bg: ['#fcf5ea', '#ead6b6'], body: '#c99c62', top: '#f5e4c6', bands: [[0.3, 0.37, '#f8ead2'], [0.62, 0.69, '#f8ead2']],
+    deco: (g, r) => [...scatter(g, r, 'almond', 24, { rad: [0, 0.88], scale: 1.1 }), ...scatter(g, r, 'cashew', 16, { rad: [0, 0.85], scale: 1.1 }), ...scatter(g, r, 'pista', 40, { rad: [0, 0.88] })],
+    extra: (g, r) => drizzle(g, '#8a5a2b', r, 3) },
+  'halwa-cake': { bg: ['#fff4e2', '#f5cf98'], body: '#ee9a3e', top: '#f39a35', topLight: '#ffc777', bands: [[0.3, 0.37, '#ffe2b3'], [0.62, 0.69, '#ffe2b3']],
+    deco: (g, r) => [...scatter(g, r, 'cashew', 12, { rad: [0, 0.8], scale: 1.1 }), ...scatter(g, r, 'pista', 40, { rad: [0, 0.85] }), ...scatter(g, r, 'saffron', 30, { rad: [0, 0.8] }), ...scatter(g, r, 'gold', 30, { rad: [0, 0.85] })],
+    extra: (g, r) => drizzle(g, '#ffe9a8', r, 3) },
 };
 
 function squareCake(slug, c, seed) {

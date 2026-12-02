@@ -146,6 +146,13 @@ export const migrations = [
   /* 5: "New arrival" flag, set in Admin -> Menu (welcome-screen box + menu section) */ `
   ALTER TABLE cakes ADD COLUMN is_new INTEGER NOT NULL DEFAULT 0 CHECK (is_new IN (0,1));
   `,
+
+  /* 6: cakes marked "new" in menu.seed.json that were already added (each is added only once) */ `
+  CREATE TABLE seed_additions (
+    name      TEXT PRIMARY KEY COLLATE NOCASE,
+    added_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+  `,
 ];
 
 export function migrate(db) {

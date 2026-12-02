@@ -70,6 +70,7 @@ export function validateShopConfig(c) {
   req(Array.isArray(c.occasions) && c.occasions.length > 0, 'occasions: at least one');
   const occ = Array.isArray(c.occasions) ? c.occasions : [];
   occ.forEach((o, i) => req(isCode(o?.code) && isStr(o?.label), `occasions[${i}]: needs code (CAPITALS) and label`));
+  occ.forEach((o, i) => req(o?.icon === undefined || (typeof o.icon === 'string' && [...o.icon].length <= 4), `occasions[${i}].icon: optional, an emoji`));
   req(new Set(occ.map((o) => o?.code)).size === occ.length, 'occasions: codes must be unique');
 
   const s = c.settings ?? {};
@@ -119,6 +120,7 @@ export function validateMenuSeed(menu, shopConfig) {
     const want = t.weights.map(String).sort().join(',');
     if (Object.keys(prices).map((k) => String(Number(k))).sort().join(',') !== want) e.push(`${p}: prices needed for exactly ${t.weights.join(', ')} kg`);
     if (!Object.values(prices).every((v) => isInt(v))) e.push(`${p}: prices must be whole numbers`);
+    if (cake.new !== undefined && typeof cake.new !== 'boolean') e.push(`${p}: "new" must be true or false`);
     if (cake.photo !== undefined && !(typeof cake.photo === 'string' && /^\/media\/[\w./-]+$/.test(cake.photo) && !cake.photo.includes('..'))) {
       e.push(`${p}: photo must be a path like /media/cakes/name.svg`);
     }

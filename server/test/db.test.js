@@ -25,7 +25,7 @@ test('schema is created', () => {
   for (const t of ['settings', 'cakes', 'cake_prices', 'daily_stock', 'serial_counters', 'orders', 'order_history', 'change_requests']) {
     assert.ok(tables.includes(t), `missing table ${t}`);
   }
-  assert.equal(db.pragma('user_version', { simple: true }), 5);
+  assert.equal(db.pragma('user_version', { simple: true }), 6);
 });
 
 test('menu is seeded with 7 Regular + 5 Signature cakes and correct prices', () => {
@@ -122,4 +122,31 @@ test('availability lookup validates cake, type and weight', async () => {
   const now = new Date('2026-12-02T04:30:00Z');
   assert.equal(checkDeliverySlot(db, { type: 'REGULAR', cakeId: bf, weightKg: 2 }, '2026-12-02', '18:00', now).ok, true);
   assert.equal(checkDeliverySlot(db, { type: 'REGULAR', cakeId: bf, weightKg: 2 }, '2026-12-02', '17:30', now).ok, false);
+});
+
+test('cakes marked "new" in the seed are added once to an existing menu, as New arrivals', async () => {
+  const Database = (await import('better-sqlite3')).default;
+  const { addNewSeedCakes } = await import('../src/db/seed.js');
+  const mem = new Database(':memory:');
+  migrate(mem);
+  seedSettings(mem);
+  const base = { type: 'REGULAR', prices: { 0.5: 400, 1: 800, 2: 1600 } };
+  const first = { cakes: [{ ...base, name: 'Old Favourite' }] };
+  assert.equal(seedMenu(mem, first), 1);
+  const later = { cakes: [{ ...base, name: 'Old Favourite' }, { ...base, name: 'Rosewater', new: true, photo: '/media/cakes/x.svg' }, { ...base, name: 'old favourite', new: true }] };
+  assert.equal(seedMenu(mem, later), 1);                     // existing menu -> only the new cake is added
+  const row = mem.prepare("SELECT * FROM cakes WHERE name = 'Rosewater'").get();
+  assert.deepEqual([row.is_new, row.photo, row.sort_order], [1, '/media/cakes/x.svg', 2]);
+  assert.equal(mem.prepare('SELECT COUNT(*) AS n FROM cake_prices WHERE cake_id = ?').get(row.id).n, 3);
+  assert.equal(mem.prepare("SELECT COUNT(*) AS n FROM cakes WHERE name = 'Old Favourite' COLLATE NOCASE").get().n, 1); // same name -> not doubled
+  mem.prepare("UPDATE cakes SET name = 'Rose Special', active = 0 WHERE id = ?").run(row.id);   // owner renames / hides it
+  assert.equal(addNewSeedCakes(mem, later), 0);              // never added again
+  // a fresh shop gets everything at once, "new" ones flagged
+  const fresh = new Database(':memory:');
+  migrate(fresh);
+  assert.equal(seedMenu(fresh, later), 3);
+  assert.equal(fresh.prepare("SELECT is_new FROM cakes WHERE name = 'Rosewater'").get().is_new, 1);
+  assert.equal(addNewSeedCakes(fresh, later), 0);
+  mem.close();
+  fresh.close();
 });

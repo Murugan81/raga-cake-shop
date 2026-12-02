@@ -3,12 +3,12 @@ import { FieldError, toneBg } from './ui.jsx';
 import { CakeImage } from '../CakeImage.jsx';
 import { useGridKeys } from '../../hooks/useGridKeys.js';
 
-export function StepCake({ draft, update, errors, menu, money }) {
+export function StepCake({ draft, choose, errors, menu, money }) {
   const grid = useRef(null);
   useGridKeys(grid);
   const cakes = menu.cakes.filter((c) => c.type === draft.cake_type);
   const label = menu.cake_types.find((t) => t.code === draft.cake_type)?.label;
-  const pick = (c) => update(c.id === draft.cake_id ? {} : { cake_id: c.id, weight_kg: null, delivery_date: '', delivery_time: '' });
+  const pick = (c) => choose(c.id === draft.cake_id ? {} : { cake_id: c.id, weight_kg: null, delivery_date: '', delivery_time: '' });
   return (
     <section aria-labelledby="cake-title" className="space-y-4">
       <h2 id="cake-title" className="text-xl font-bold">Choose your {label?.toLowerCase() ?? 'cake'}</h2>

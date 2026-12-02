@@ -12,7 +12,7 @@ export function StepSize(props) {
   return props.draft.cake_type === CUSTOM ? <CustomForm {...props} /> : <WeightPicker {...props} />;
 }
 
-function WeightPicker({ draft, update, errors, menu, money }) {
+function WeightPicker({ draft, choose, errors, menu, money }) {
   const list = useRef(null);
   useGridKeys(list);
   const cake = selectedCake(draft, menu);
@@ -28,7 +28,7 @@ function WeightPicker({ draft, update, errors, menu, money }) {
       <div ref={list} className="grid gap-3" role="group" aria-label="Weight">
         {cake.prices.map((p, i) => (
           <Choice key={p.weight_kg} tone={i} selected={draft.weight_kg === p.weight_kg}
-            onClick={() => update(draft.weight_kg === p.weight_kg ? {} : { weight_kg: p.weight_kg, delivery_date: '', delivery_time: '' })}
+            onClick={() => choose(draft.weight_kg === p.weight_kg ? {} : { weight_kg: p.weight_kg, delivery_date: '', delivery_time: '' })}
             className="flex items-center justify-between gap-2">
             <span>
               <span className="block text-xl font-extrabold">{weightLabel(p.weight_kg)}</span>

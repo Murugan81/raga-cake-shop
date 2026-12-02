@@ -172,7 +172,34 @@ body {
 .sheet-cinema { animation: sheet-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .sheet-kenburns { animation: kenburns 6s ease-out both; }
 
+/* ---- Booking options: rise in, squeeze on touch, pop when chosen ---- */
+@keyframes choice-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes choice-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes icon-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-4px) rotate(-6deg); }
+}
+.choice {
+  animation: choice-in 0.45s ease-out both;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.choice:hover { transform: translateY(-2px); }
+.choice:active { transform: scale(0.96); }
+.choice-on { animation: choice-pop 0.35s ease-out; }
+.choice-big .choice-icon { animation: icon-float 3s ease-in-out infinite; }
+.choice-big:nth-child(2) .choice-icon { animation-delay: -1s; }
+.choice-big:nth-child(3) .choice-icon { animation-delay: -2s; }
+
 @media (prefers-reduced-motion: reduce) {
+  .choice, .choice-on, .choice-big .choice-icon { animation: none; }
   .card3d, .menu-title, .sheet-backdrop, .sheet-cinema, .sheet-kenburns { animation: none; }
   .card3d { transform: none; transition: none; }
   .card3d-shine { display: none; }

@@ -5,11 +5,12 @@ export const whatsappHref = (number, text) => `https://wa.me/${number}${text ? `
 export const telHref = (phone) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
 /** Floating "Any doubt? Chat with us" WhatsApp button + Call button, on every page. */
-export function ChatButtons() {
+export function ChatButtons({ raised = false }) {
   const { shop } = useShopData();
   if (!shop) return null;
   return (
-    <div className="pointer-events-none sticky bottom-20 z-20 print:hidden flex justify-end gap-2 px-3">
+    // raised: sit above the Back / Next bar of the booking steps instead of covering it
+    <div className={`pointer-events-none sticky ${raised ? 'bottom-40' : 'bottom-20'} z-20 print:hidden flex justify-end gap-2 px-3`}>
       <a href={telHref(shop.phone)} aria-label={`Call ${shop.name}`}
         className="pointer-events-auto grid h-12 w-12 place-items-center rounded-full bg-surface text-brand shadow-lg ring-1 ring-ink/10">
         <Icon name="phone" />

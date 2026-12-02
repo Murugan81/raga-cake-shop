@@ -33,7 +33,7 @@ export function AppShell() {
         <Footer />
       </main>
       <MusicToggle />
-      {pathname !== '/' && <ChatButtons />}{/* the welcome screen has its own at the bottom */}
+      {pathname !== '/' && <ChatButtons raised={pathname === '/order'} />}{/* the welcome screen has its own at the bottom */}
       <BottomTabs />
     </div>
   );

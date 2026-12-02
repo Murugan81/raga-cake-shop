@@ -19,6 +19,10 @@ When a file is replaced (for example with a real shop photo uploaded in admin), 
 | `client/public/media/cakes/badam-almond.svg` | Badam (Almond) | Original illustration created for this project (tools/cake-art/generate.mjs) | Own work – free to use, no attribution needed |
 | `client/public/media/cakes/wine-cake.svg` | Wine Cake | Original illustration created for this project (tools/cake-art/generate.mjs) | Own work – free to use, no attribution needed |
 | `client/public/media/cakes/fruit-nut.svg` | Fruit & Nut | Original illustration created for this project (tools/cake-art/generate.mjs) | Own work – free to use, no attribution needed |
+| `client/public/media/cakes/rose-cake.svg` | Rose Cake | Original illustration created for this project (tools/cake-art/generate.mjs) | Own work – free to use, no attribution needed |
+| `client/public/media/cakes/honey-cake.svg` | Honey Cake | Original illustration created for this project (tools/cake-art/generate.mjs) | Own work – free to use, no attribution needed |
+| `client/public/media/cakes/badam-nuts-mix.svg` | Badam & Nuts Mixed Cake | Original illustration created for this project (tools/cake-art/generate.mjs) | Own work – free to use, no attribution needed |
+| `client/public/media/cakes/halwa-cake.svg` | Halwa Cake | Original illustration created for this project (tools/cake-art/generate.mjs) | Own work – free to use, no attribution needed |
 | `client/public/media/cakes/custom-hero.svg` | Customize Cake (hero) | Original illustration created for this project (tools/cake-art/generate.mjs) | Own work – free to use, no attribution needed |
 
 ## Music

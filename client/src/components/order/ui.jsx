@@ -28,7 +28,7 @@ export const toneBg = (i = 0) => TONES[i % TONES.length];
 export function Choice({ selected, onClick, children, className = '', tone = 0, ...rest }) {
   return (
     <button type="button" data-nav-item aria-pressed={selected} onClick={onClick} {...rest}
-      className={`relative rounded-2xl p-4 text-left font-bold shadow-sm transition focus-visible:outline-3 focus-visible:outline-brand ${toneBg(tone)} ${selected ? 'ring-4 ring-brand shadow-md' : 'ring-1 ring-ink/15 hover:ring-2 hover:ring-brand/40'} ${className}`}>
+      className={`choice relative rounded-2xl p-4 text-left font-bold shadow-sm focus-visible:outline-3 focus-visible:outline-brand ${toneBg(tone)} ${selected ? 'choice-on ring-4 ring-brand shadow-md' : 'ring-1 ring-ink/15 hover:ring-2 hover:ring-brand/40'} ${className}`}>
       {selected && (
         <span aria-hidden="true" className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-brand text-sm font-black text-white shadow">✓</span>
       )}
@@ -39,14 +39,16 @@ export function Choice({ selected, onClick, children, className = '', tone = 0, 
 
 export function StepNav({ onBack, onNext, nextLabel = 'Next', busy = false, nextDisabled = false }) {
   return (
-    <div className="sticky bottom-[4.5rem] z-10 mt-6 flex gap-3 bg-surface/95 py-3 backdrop-blur">
+    <div className="sticky bottom-[4.5rem] z-10 mt-8 flex gap-3 rounded-full bg-white/40 p-2 backdrop-blur-md">
       {onBack && (
-        <button type="button" onClick={onBack} className="flex-1 rounded-full bg-white py-3 font-semibold ring-1 ring-ink/20">Back</button>
+        <button type="button" onClick={onBack} className="flex-1 rounded-full bg-white py-3 font-semibold shadow-sm ring-1 ring-ink/20">Back</button>
       )}
-      <button type="button" onClick={onNext} disabled={busy || nextDisabled}
-        className="flex-[2] rounded-full bg-brand py-3 text-lg font-semibold text-white disabled:opacity-60">
-        {busy ? 'Please wait…' : nextLabel}
-      </button>
+      {onNext && (
+        <button type="button" onClick={onNext} disabled={busy || nextDisabled}
+          className="flex-[2] rounded-full bg-brand py-3 text-lg font-semibold text-white shadow-md disabled:opacity-60">
+          {busy ? 'Please wait…' : nextLabel}
+        </button>
+      )}
     </div>
   );
 }
