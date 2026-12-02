@@ -344,6 +344,7 @@ describe('UPI payment details in /api/shop', () => {
     try {
       const s = await (await fetch(`http://127.0.0.1:${server.address().port}/api/shop`)).json();
       assert.deepEqual(s.payment, { upi_id: 'testcakes@upi', upi_name: 'Test Cake Studio', currency: 'INR', demo: false });
+      assert.deepEqual(s.welcome_lines, ['Test Cake Studio']); // not in the fixture config -> the shop name
     } finally {
       server.close();
     }

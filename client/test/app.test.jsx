@@ -19,6 +19,7 @@ describe('home', () => {
     renderApp();
     expect(await screen.findByRole('heading', { level: 1, name: 'Test Cake Studio' })).toBeTruthy();
     expect(screen.getByTestId('spinning-cake')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).children).toHaveLength(1); // no welcome_lines -> the name, one line
     expect(screen.getAllByText(/Open all days · 9:30 AM – 10:00 PM/).length).toBeGreaterThan(0);
     const contact = screen.getByRole('heading', { name: 'Any doubt? Talk to us' }).parentElement;
     expect(within(contact).getByRole('link', { name: /^WhatsApp$/ }).getAttribute('href')).toBe('https://wa.me/919000000000?text=Hello!%20');
@@ -27,6 +28,14 @@ describe('home', () => {
     expect(screen.queryByRole('link', { name: /Any doubt\? Chat with us/ })).toBeNull();
     await userEvent.click(tabs().getByRole('link', { name: 'Menu' }));
     expect(await screen.findByRole('link', { name: /Any doubt\? Chat with us/ })).toBeTruthy();
+  });
+
+  test('welcome_lines from the config: one animated line each', async () => {
+    const { shop } = await import('./fixtures.js');
+    renderApp('/', mockApi({ '/api/shop': { ...shop, welcome_lines: ['TOP', 'BAKE HOUSE'] } }));
+    const h1 = await screen.findByRole('heading', { level: 1, name: 'TOP BAKE HOUSE' });
+    expect([...h1.children].map((line) => line.textContent)).toEqual(['TOP', 'BAKEHOUSE']); // words are separate blocks
+    expect(h1.querySelectorAll('.shop-title-letter')).toHaveLength(12);
   });
 
   test('shows an error with "Try again" when offline, and recovers', async () => {

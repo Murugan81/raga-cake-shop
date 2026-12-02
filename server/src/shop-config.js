@@ -38,6 +38,9 @@ export function validateShopConfig(c) {
   req(isObj(c.shop), 'shop: missing');
   const shop = c.shop ?? {};
   for (const k of ['name', 'short_name', 'owner', 'address', 'phone', 'domain']) req(isStr(shop[k]), `shop.${k}: required`);
+  // Optional: the big animated name on the welcome screen, one entry per line (default: the shop name)
+  req(shop.welcome_lines === undefined || (Array.isArray(shop.welcome_lines) && shop.welcome_lines.length >= 1 && shop.welcome_lines.length <= 3
+    && shop.welcome_lines.every((l) => isStr(l) && l.length <= 30)), 'shop.welcome_lines: optional, 1-3 lines of up to 30 characters');
   req(typeof shop.whatsapp === 'string' && /^\d{10,15}$/.test(shop.whatsapp), 'shop.whatsapp: digits only with country code, e.g. 919000000000');
 
   const pay = c.payment ?? {};

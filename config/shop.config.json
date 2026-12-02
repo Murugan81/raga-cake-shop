@@ -3,6 +3,7 @@
   "shop": {
     "name": "RAGA AURA CAKE",
     "short_name": "RAGA AURA CAKE",
+    "welcome_lines": ["RAGA", "CAKE PARK"],
     "owner": "Eswari",
     "address": "6/60HA, Lakshmi Nagar Main Street, Madurai – 626 001",
     "phone": "+91 95666 12707",

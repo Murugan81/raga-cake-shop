@@ -3,6 +3,7 @@
   "shop": {
     "name": "YOUR SHOP NAME",
     "short_name": "SHORT NAME",
+    "welcome_lines": ["SHOP", "NAME"],
     "owner": "Owner name",
     "address": "Door no, Street, Area, City – PIN",
     "phone": "+91 90000 00000",

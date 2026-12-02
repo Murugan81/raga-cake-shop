@@ -50,6 +50,7 @@ export function createApp(db, { excel, auth = loadAuthConfig() } = {}) {
     const { name, short_name, owner, address, phone, whatsapp, email, logo } = shop.shop;
     res.json({
       name, short_name, owner, address, phone, whatsapp, email, logo,
+      welcome_lines: shop.shop.welcome_lines ?? [name],
       currency_symbol: shop.locale.currency_symbol,
       language: shop.locale.language,
       utc_offset_minutes: shop.locale.utc_offset_minutes,

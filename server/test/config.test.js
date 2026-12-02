@@ -46,6 +46,13 @@ describe('config files', () => {
     const demoMix = clone(good);
     demoMix.payment = { upi_id: 'realshop@okaxis', demo: true }; // real-looking ID marked as demo -> refused
     assert.throws(() => validateShopConfig(demoMix), /@demo together with "demo": true/);
+    const lines = clone(good);
+    lines.shop.welcome_lines = ['TOP', 'BOTTOM LINE'];
+    assert.ok(validateShopConfig(lines));
+    for (const bad of [[], ['a', 'b', 'c', 'd'], [''], ['x'.repeat(31)], 'ONE LINE']) {
+      lines.shop.welcome_lines = bad;
+      assert.throws(() => validateShopConfig(lines), /shop\.welcome_lines/, JSON.stringify(bad));
+    }
     const pastel = clone(good);
     pastel.theme.pastels = { vanilla: '#fff4d6' };
     assert.ok(validateShopConfig(pastel));                                  // optional, any subset
@@ -71,7 +78,7 @@ describe('no shop details hard-coded in code', () => {
   const needles = [
     shop.shop.name, shop.shop.short_name, shop.shop.owner, shop.shop.address, shop.shop.phone,
     shop.shop.whatsapp, shop.shop.whatsapp.slice(-10), shop.shop.domain, `${shop.booking.serial_prefix}-`,
-    shop.booking.excel_filename, shop.shop.address.split(',')[1]?.trim(),
+    shop.booking.excel_filename, shop.shop.address.split(',')[1]?.trim(), ...(shop.shop.welcome_lines ?? []),
   ].filter((s) => s && s.length >= 4);
 
   const files = [];

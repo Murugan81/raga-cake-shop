@@ -8,20 +8,25 @@ import { hoursText, openDaysText } from '../lib/format.js';
 // Ice-cream colours for the cards, in turn
 const TONES = ['bg-strawberry', 'bg-pista', 'bg-blueberry', 'bg-mango', 'bg-vanilla'];
 
-/** Shop name, letter by letter, with a shimmer. Screen readers get the plain name. */
-function AnimatedName({ name }) {
+/**
+ * Shop name, letter by letter, with a shimmer. One block per line (config shop.welcome_lines);
+ * the letters keep popping in one after another across the lines. Screen readers get the plain text.
+ */
+function AnimatedName({ lines }) {
+  let n = 0; // letter counter across all lines, for the delays
   return (
-    <h1 aria-label={name} className="text-center text-4xl font-black leading-tight tracking-wide">
-      {name.split(' ').map((word, w, words) => {
-        const start = words.slice(0, w).join(' ').length + (w ? 1 : 0);
-        return (
-          <span key={w} aria-hidden="true" className="inline-block whitespace-nowrap px-1">
-            {[...word].map((ch, i) => (
-              <span key={i} className="shop-title-letter" style={{ animationDelay: `${(start + i) * 0.07}s, 0s` }}>{ch}</span>
-            ))}
-          </span>
-        );
-      })}
+    <h1 aria-label={lines.join(' ')} className="text-center text-4xl font-black leading-tight tracking-wide">
+      {lines.map((line, l) => (
+        <span key={l} aria-hidden="true" className="block">
+          {line.split(' ').map((word, w) => (
+            <span key={w} className="inline-block whitespace-nowrap px-1">
+              {[...word].map((ch, i) => (
+                <span key={i} className="shop-title-letter" style={{ animationDelay: `${n++ * 0.07}s, 0s` }}>{ch}</span>
+              ))}
+            </span>
+          ))}
+        </span>
+      ))}
     </h1>
   );
 }
@@ -34,7 +39,7 @@ export default function Home() {
       <section className="rounded-3xl bg-white/70 p-5 shadow ring-1 ring-white backdrop-blur">
         {shop.logo && <img src={shop.logo} alt="" className="mx-auto mb-3 h-16 w-16 rounded-2xl bg-white object-contain p-1" />}
         <p className="text-center text-sm font-semibold uppercase tracking-widest text-brand-dark/80">Welcome to</p>
-        <AnimatedName name={shop.name} />
+        <AnimatedName lines={shop.welcome_lines?.length ? shop.welcome_lines : [shop.name]} />
         <SpinningCake />
         <p className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-ink/80">
           <Icon name="clock" size={18} />
