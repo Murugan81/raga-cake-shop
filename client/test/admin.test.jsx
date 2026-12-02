@@ -70,16 +70,16 @@ describe('admin login', () => {
     const calls = server({ loggedIn: false });
     const user = userEvent.setup();
     open('/admin/requests');
-    await screen.findByRole('button', { name: 'Log in' });
+    await screen.findByRole('button', { name: 'Sign in' });
     expect(window.location.pathname).toBe('/admin/login');
     expect(new URLSearchParams(window.location.search).get('next')).toBe('/admin/requests');
     await user.type(screen.getByLabelText('Username'), 'owner');
     await user.type(screen.getByLabelText('Password'), 'nope');
-    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Wrong username or password')).toBeTruthy();
     expect(screen.getByLabelText('Password').value).toBe('');
     await user.type(screen.getByLabelText('Password'), 'right-password');
-    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('heading', { name: 'Change requests' })).toBeTruthy();
     const login = calls.find((c) => c.path === '/api/admin/login');
     expect(login.headers['X-Requested-With']).toBe('shop-admin');
@@ -91,9 +91,19 @@ describe('admin login', () => {
     open('/admin/login?next=https://evil.example');
     await user.type(await screen.findByLabelText('Username'), 'owner');
     await user.type(screen.getByLabelText('Password'), 'right-password');
-    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await screen.findByRole('heading', { name: 'Orders' });
     expect(window.location.pathname).toBe('/admin');
+  });
+
+  test('the footer of the shop links to the admin sign-in page', async () => {
+    server({ loggedIn: false });
+    const user = userEvent.setup();
+    open('/');
+    await user.click(await screen.findByRole('link', { name: 'Shop admin sign in' }));
+    expect(await screen.findByText('Admin sign in')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '← Back to the shop' }).getAttribute('href')).toBe('/');
   });
 
   test('forgot password shows how to reset it', async () => {
@@ -113,7 +123,7 @@ describe('admin login', () => {
     const user = userEvent.setup();
     open('/admin');
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
-    expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeTruthy();
   });
 });
 

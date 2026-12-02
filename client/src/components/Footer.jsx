@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useShopData } from '../context/ShopData.jsx';
 import { hoursText, openDaysText } from '../lib/format.js';
 
@@ -10,6 +11,7 @@ export function Footer() {
       <p>{shop.address}</p>
       <p>{openDaysText(shop.hours.open_days)} · {hoursText(shop.hours)}</p>
       <p>{shop.phone}</p>
+      <Link to="/admin/login" className="mt-3 inline-block text-xs font-semibold text-ink/50 underline underline-offset-2">Shop admin sign in</Link>
     </footer>
   );
 }
